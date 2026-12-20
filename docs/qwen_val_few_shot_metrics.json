@@ -1,0 +1,78 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "mode": "few-shot",
+  "dataset": "val_final.csv",
+  "pilot": false,
+  "total_rows": 180,
+  "correct": 165,
+  "accuracy": 0.916667,
+  "macro_precision": 0.917621,
+  "macro_recall": 0.916281,
+  "macro_f1": 0.916463,
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "confusion_matrix": [
+    [
+      55,
+      2,
+      3
+    ],
+    [
+      3,
+      52,
+      4
+    ],
+    [
+      0,
+      3,
+      58
+    ]
+  ],
+  "per_class": {
+    "negative": {
+      "precision": 0.9482758620689655,
+      "recall": 0.9166666666666666,
+      "f1-score": 0.9322033898305084,
+      "support": 60.0
+    },
+    "neutral": {
+      "precision": 0.9122807017543859,
+      "recall": 0.8813559322033898,
+      "f1-score": 0.896551724137931,
+      "support": 59.0
+    },
+    "positive": {
+      "precision": 0.8923076923076924,
+      "recall": 0.9508196721311475,
+      "f1-score": 0.9206349206349206,
+      "support": 61.0
+    },
+    "accuracy": 0.9166666666666666,
+    "macro avg": {
+      "precision": 0.9176214187103479,
+      "recall": 0.9162807570004013,
+      "f1-score": 0.9164633448677867,
+      "support": 180.0
+    },
+    "weighted avg": {
+      "precision": 0.9175104575467553,
+      "recall": 0.9166666666666666,
+      "f1-score": 0.9165971404038811,
+      "support": 180.0
+    }
+  },
+  "prediction_counts": {
+    "negative": 58,
+    "positive": 65,
+    "neutral": 57
+  },
+  "total_inference_seconds": 76.73,
+  "evaluation_utc": "2026-12-20T01:14:51.182979+00:00",
+  "notes": [
+    "Оценка только на validation, test не использовался.",
+    "Синтетические данные; 579 вариантов полного набора имеют только автоскрининг."
+  ]
+}
