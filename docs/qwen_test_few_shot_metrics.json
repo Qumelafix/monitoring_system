@@ -1,0 +1,68 @@
+{
+  "model": "Qwen2.5-1.5B-Instruct Few-shot (frozen examples)",
+  "dataset": "test_final.csv",
+  "rows": 180,
+  "groups": 36,
+  "correct": 160,
+  "accuracy": 0.888889,
+  "macro_precision": 0.893006,
+  "macro_recall": 0.889915,
+  "macro_f1": 0.889556,
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "confusion_matrix": [
+    [
+      54,
+      3,
+      3
+    ],
+    [
+      1,
+      54,
+      3
+    ],
+    [
+      1,
+      9,
+      52
+    ]
+  ],
+  "per_class": {
+    "negative": {
+      "precision": 0.9642857142857143,
+      "recall": 0.9,
+      "f1-score": 0.9310344827586207,
+      "support": 60.0
+    },
+    "neutral": {
+      "precision": 0.8181818181818182,
+      "recall": 0.9310344827586207,
+      "f1-score": 0.8709677419354839,
+      "support": 58.0
+    },
+    "positive": {
+      "precision": 0.896551724137931,
+      "recall": 0.8387096774193549,
+      "f1-score": 0.8666666666666667,
+      "support": 62.0
+    },
+    "accuracy": 0.8888888888888888,
+    "macro avg": {
+      "precision": 0.8930064188684878,
+      "recall": 0.8899147200593251,
+      "f1-score": 0.8895562971202571,
+      "support": 180.0
+    },
+    "weighted avg": {
+      "precision": 0.8938771956013336,
+      "recall": 0.8888888888888888,
+      "f1-score": 0.8895085073950479,
+      "support": 180.0
+    }
+  },
+  "evaluation_utc": "2026-12-20T01:26:21.554864+00:00",
+  "note": "Финальная однократная оценка. Промпт и гиперпараметры выбраны на validation до test."
+}
