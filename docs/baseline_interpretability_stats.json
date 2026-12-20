@@ -1,0 +1,961 @@
+{
+  "experiment": "frozen_baseline_tfidf_logreg_interpretability",
+  "role": "ML-инженер",
+  "input_model": "models/baseline_tfidf_lr.joblib",
+  "input_predictions": "data/processed/baseline_val_predictions.csv",
+  "sample": "validation_only",
+  "methods": [
+    "global_class_coefficients",
+    "local_exact_class_score_difference"
+  ],
+  "features": 2784,
+  "classes": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "versions": {
+    "python": "3.13.0",
+    "sklearn": "1.10.0",
+    "numpy": "2.5.5"
+  },
+  "validation": {
+    "n": 180,
+    "groups": 36,
+    "errors": 28,
+    "error_groups": 17,
+    "reproduced_predictions": 180
+  },
+  "global_features": {
+    "negative": {
+      "positive": [
+        {
+          "ngram": "серьезно",
+          "coefficient": 1.509613
+        },
+        {
+          "ngram": "но",
+          "coefficient": 1.390399
+        },
+        {
+          "ngram": "после",
+          "coefficient": 1.334353
+        },
+        {
+          "ngram": "постоянно",
+          "coefficient": 1.285594
+        },
+        {
+          "ngram": "вы",
+          "coefficient": 0.997904
+        },
+        {
+          "ngram": "кошмар",
+          "coefficient": 0.986381
+        },
+        {
+          "ngram": "разочарован",
+          "coefficient": 0.966525
+        },
+        {
+          "ngram": "просто кошмар",
+          "coefficient": 0.932673
+        },
+        {
+          "ngram": "не",
+          "coefficient": 0.90724
+        },
+        {
+          "ngram": "раздражает",
+          "coefficient": 0.883801
+        },
+        {
+          "ngram": "после обновления",
+          "coefficient": 0.870664
+        },
+        {
+          "ngram": "обновления",
+          "coefficient": 0.804708
+        }
+      ],
+      "negative": [
+        {
+          "ngram": "для",
+          "coefficient": -0.885682
+        },
+        {
+          "ngram": "удобно",
+          "coefficient": -0.861048
+        },
+        {
+          "ngram": "интересно",
+          "coefficient": -0.840103
+        },
+        {
+          "ngram": "есть",
+          "coefficient": -0.802359
+        },
+        {
+          "ngram": "без",
+          "coefficient": -0.802232
+        },
+        {
+          "ngram": "наконец",
+          "coefficient": -0.781546
+        },
+        {
+          "ngram": "реально",
+          "coefficient": -0.73596
+        },
+        {
+          "ngram": "доволен",
+          "coefficient": -0.691528
+        },
+        {
+          "ngram": "наконец то",
+          "coefficient": -0.65608
+        },
+        {
+          "ngram": "ли",
+          "coefficient": -0.598225
+        },
+        {
+          "ngram": "на",
+          "coefficient": -0.587341
+        },
+        {
+          "ngram": "какие",
+          "coefficient": -0.586395
+        }
+      ]
+    },
+    "neutral": {
+      "positive": [
+        {
+          "ngram": "интересно",
+          "coefficient": 1.725203
+        },
+        {
+          "ngram": "есть",
+          "coefficient": 1.345704
+        },
+        {
+          "ngram": "какие",
+          "coefficient": 1.305051
+        },
+        {
+          "ngram": "ли",
+          "coefficient": 1.188321
+        },
+        {
+          "ngram": "по",
+          "coefficient": 1.093574
+        },
+        {
+          "ngram": "надеюсь",
+          "coefficient": 1.054808
+        },
+        {
+          "ngram": "кто",
+          "coefficient": 1.041105
+        },
+        {
+          "ngram": "размеры",
+          "coefficient": 1.034798
+        },
+        {
+          "ngram": "планшетов",
+          "coefficient": 1.023439
+        },
+        {
+          "ngram": "подскажите",
+          "coefficient": 0.895183
+        },
+        {
+          "ngram": "гб",
+          "coefficient": 0.890692
+        },
+        {
+          "ngram": "будет",
+          "coefficient": 0.882454
+        }
+      ],
+      "negative": [
+        {
+          "ngram": "просто",
+          "coefficient": -1.527298
+        },
+        {
+          "ngram": "не",
+          "coefficient": -1.203019
+        },
+        {
+          "ngram": "очень",
+          "coefficient": -1.179186
+        },
+        {
+          "ngram": "спасибо",
+          "coefficient": -1.068121
+        },
+        {
+          "ngram": "но",
+          "coefficient": -1.013909
+        },
+        {
+          "ngram": "после",
+          "coefficient": -1.006459
+        },
+        {
+          "ngram": "за",
+          "coefficient": -0.996588
+        },
+        {
+          "ngram": "это",
+          "coefficient": -0.826371
+        },
+        {
+          "ngram": "это просто",
+          "coefficient": -0.772222
+        },
+        {
+          "ngram": "вы",
+          "coefficient": -0.760475
+        },
+        {
+          "ngram": "удобно",
+          "coefficient": -0.74517
+        },
+        {
+          "ngram": "часы",
+          "coefficient": -0.725183
+        }
+      ]
+    },
+    "positive": {
+      "positive": [
+        {
+          "ngram": "удобно",
+          "coefficient": 1.606218
+        },
+        {
+          "ngram": "без",
+          "coefficient": 1.396393
+        },
+        {
+          "ngram": "спасибо",
+          "coefficient": 1.153603
+        },
+        {
+          "ngram": "наушники",
+          "coefficient": 1.129493
+        },
+        {
+          "ngram": "доволен",
+          "coefficient": 1.110788
+        },
+        {
+          "ngram": "теперь",
+          "coefficient": 1.087577
+        },
+        {
+          "ngram": "никаких",
+          "coefficient": 1.0404
+        },
+        {
+          "ngram": "реально",
+          "coefficient": 1.027923
+        },
+        {
+          "ngram": "просто",
+          "coefficient": 1.017345
+        },
+        {
+          "ngram": "наконец",
+          "coefficient": 0.943878
+        },
+        {
+          "ngram": "приятно",
+          "coefficient": 0.928837
+        },
+        {
+          "ngram": "работает",
+          "coefficient": 0.87438
+        }
+      ],
+      "negative": [
+        {
+          "ngram": "бы",
+          "coefficient": -0.902504
+        },
+        {
+          "ngram": "интересно",
+          "coefficient": -0.885099
+        },
+        {
+          "ngram": "серьезно",
+          "coefficient": -0.833812
+        },
+        {
+          "ngram": "какие",
+          "coefficient": -0.718656
+        },
+        {
+          "ngram": "по",
+          "coefficient": -0.693195
+        },
+        {
+          "ngram": "как",
+          "coefficient": -0.671483
+        },
+        {
+          "ngram": "постоянно",
+          "coefficient": -0.618534
+        },
+        {
+          "ngram": "кошмар",
+          "coefficient": -0.605953
+        },
+        {
+          "ngram": "вообще",
+          "coefficient": -0.59996
+        },
+        {
+          "ngram": "просто кошмар",
+          "coefficient": -0.596255
+        },
+        {
+          "ngram": "ли",
+          "coefficient": -0.590096
+        },
+        {
+          "ngram": "обновления",
+          "coefficient": -0.580626
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "S118_V0",
+      "group_id": "scenario_118",
+      "brand": "Huawei",
+      "review_method": "human_reviewed_seed",
+      "text": "Прекрасная синхронизация Huawei: заметки с телефона появились на планшете только на следующий день.",
+      "truth": "negative",
+      "predicted": "positive",
+      "predicted_vs_true_margin": 0.881356,
+      "intercept_margin": -0.048813,
+      "sum_feature_margin": 0.930169,
+      "active_ngrams": 9,
+      "favor_predicted": [
+        {
+          "ngram": "на",
+          "tfidf": 0.293034,
+          "margin_contribution": 0.383281
+        },
+        {
+          "ngram": "планшете",
+          "tfidf": 0.404211,
+          "margin_contribution": 0.183844
+        },
+        {
+          "ngram": "заметки",
+          "tfidf": 0.336264,
+          "margin_contribution": 0.182562
+        },
+        {
+          "ngram": "телефона",
+          "tfidf": 0.331711,
+          "margin_contribution": 0.172889
+        },
+        {
+          "ngram": "день",
+          "tfidf": 0.327452,
+          "margin_contribution": 0.170327
+        }
+      ],
+      "favor_truth": [
+        {
+          "ngram": "только",
+          "tfidf": 0.331711,
+          "margin_contribution": -0.282515
+        },
+        {
+          "ngram": "появились",
+          "tfidf": 0.336264,
+          "margin_contribution": -0.098692
+        }
+      ]
+    },
+    {
+      "id": "S033_V2",
+      "group_id": "scenario_033",
+      "brand": "Huawei",
+      "review_method": "human_reviewed_variant",
+      "text": "Не знаю, появится ли она в ближайших магазинах Huawei. Хоть бы выбор был больше.",
+      "truth": "neutral",
+      "predicted": "negative",
+      "predicted_vs_true_margin": 0.494779,
+      "intercept_margin": -0.145747,
+      "sum_feature_margin": 0.640526,
+      "active_ngrams": 14,
+      "favor_predicted": [
+        {
+          "ngram": "хоть",
+          "tfidf": 0.263004,
+          "margin_contribution": 0.302584
+        },
+        {
+          "ngram": "не",
+          "tfidf": 0.134771,
+          "margin_contribution": 0.284402
+        },
+        {
+          "ngram": "хоть бы",
+          "tfidf": 0.289742,
+          "margin_contribution": 0.234381
+        },
+        {
+          "ngram": "знаю",
+          "tfidf": 0.285018,
+          "margin_contribution": 0.141272
+        },
+        {
+          "ngram": "больше",
+          "tfidf": 0.205407,
+          "margin_contribution": 0.140358
+        }
+      ],
+      "favor_truth": [
+        {
+          "ngram": "ли",
+          "tfidf": 0.230096,
+          "margin_contribution": -0.411077
+        },
+        {
+          "ngram": "выбор",
+          "tfidf": 0.263004,
+          "margin_contribution": -0.104717
+        },
+        {
+          "ngram": "появится",
+          "tfidf": 0.360283,
+          "margin_contribution": -0.080359
+        },
+        {
+          "ngram": "магазинах",
+          "tfidf": 0.360283,
+          "margin_contribution": -0.070597
+        },
+        {
+          "ngram": "huawei",
+          "tfidf": 0.121475,
+          "margin_contribution": -0.046255
+        }
+      ]
+    },
+    {
+      "id": "S003_V0",
+      "group_id": "scenario_003",
+      "brand": "Apple",
+      "review_method": "human_reviewed_seed",
+      "text": "Да, техника Apple дорогая, но за удобство и стабильность я готов платить.",
+      "truth": "positive",
+      "predicted": "negative",
+      "predicted_vs_true_margin": 0.410205,
+      "intercept_margin": 0.048813,
+      "sum_feature_margin": 0.361392,
+      "active_ngrams": 7,
+      "favor_predicted": [
+        {
+          "ngram": "но",
+          "tfidf": 0.239331,
+          "margin_contribution": 0.422871
+        },
+        {
+          "ngram": "да",
+          "tfidf": 0.394844,
+          "margin_contribution": 0.143359
+        },
+        {
+          "ngram": "за",
+          "tfidf": 0.230799,
+          "margin_contribution": 0.113265
+        },
+        {
+          "ngram": "apple",
+          "tfidf": 0.175592,
+          "margin_contribution": 0.03804
+        }
+      ],
+      "favor_truth": [
+        {
+          "ngram": "удобство",
+          "tfidf": 0.490974,
+          "margin_contribution": -0.160943
+        },
+        {
+          "ngram": "готов",
+          "tfidf": 0.490974,
+          "margin_contribution": -0.137441
+        },
+        {
+          "ngram": "стабильность",
+          "tfidf": 0.469689,
+          "margin_contribution": -0.057759
+        }
+      ]
+    },
+    {
+      "id": "S200_V0",
+      "group_id": "scenario_200",
+      "brand": "Samsung",
+      "review_method": "human_reviewed_seed",
+      "text": "Прекрасно, Samsung: телевизор сам отключается ровно на самой интересной сцене. Очень «удобно».",
+      "truth": "negative",
+      "predicted": "positive",
+      "predicted_vs_true_margin": 0.879428,
+      "intercept_margin": -0.048813,
+      "sum_feature_margin": 0.928242,
+      "active_ngrams": 9,
+      "favor_predicted": [
+        {
+          "ngram": "удобно",
+          "tfidf": 0.270261,
+          "margin_contribution": 0.666807
+        },
+        {
+          "ngram": "очень удобно",
+          "tfidf": 0.347114,
+          "margin_contribution": 0.308544
+        },
+        {
+          "ngram": "на",
+          "tfidf": 0.183463,
+          "margin_contribution": 0.239965
+        },
+        {
+          "ngram": "очень",
+          "tfidf": 0.212889,
+          "margin_contribution": 0.043801
+        },
+        {
+          "ngram": "samsung телевизор",
+          "tfidf": 0.464216,
+          "margin_contribution": 0.003777
+        }
+      ],
+      "favor_truth": [
+        {
+          "ngram": "сам",
+          "tfidf": 0.351629,
+          "margin_contribution": -0.209647
+        },
+        {
+          "ngram": "отключается",
+          "tfidf": 0.464216,
+          "margin_contribution": -0.10298
+        },
+        {
+          "ngram": "телевизор",
+          "tfidf": 0.387364,
+          "margin_contribution": -0.015531
+        },
+        {
+          "ngram": "samsung",
+          "tfidf": 0.151007,
+          "margin_contribution": -0.006495
+        }
+      ]
+    },
+    {
+      "id": "S128_V3",
+      "group_id": "scenario_128",
+      "brand": "Apple",
+      "review_method": "automatic_screening_only",
+      "text": "Понятно, что не все модели получают обновления. Apple, не пора ли задуматься о более длительной поддержке?",
+      "truth": "neutral",
+      "predicted": "negative",
+      "predicted_vs_true_margin": 0.404806,
+      "intercept_margin": -0.145747,
+      "sum_feature_margin": 0.550554,
+      "active_ngrams": 11,
+      "favor_predicted": [
+        {
+          "ngram": "не",
+          "tfidf": 0.2605,
+          "margin_contribution": 0.549723
+        },
+        {
+          "ngram": "обновления",
+          "tfidf": 0.277456,
+          "margin_contribution": 0.285444
+        },
+        {
+          "ngram": "что",
+          "tfidf": 0.181132,
+          "margin_contribution": 0.212327
+        },
+        {
+          "ngram": "что не",
+          "tfidf": 0.358786,
+          "margin_contribution": 0.135643
+        },
+        {
+          "ngram": "обновления apple",
+          "tfidf": 0.393471,
+          "margin_contribution": 0.110089
+        }
+      ],
+      "favor_truth": [
+        {
+          "ngram": "ли",
+          "tfidf": 0.262679,
+          "margin_contribution": -0.469288
+        },
+        {
+          "ngram": "модели",
+          "tfidf": 0.307548,
+          "margin_contribution": -0.268125
+        },
+        {
+          "ngram": "более",
+          "tfidf": 0.37964,
+          "margin_contribution": -0.108987
+        },
+        {
+          "ngram": "apple",
+          "tfidf": 0.147098,
+          "margin_contribution": -0.020611
+        }
+      ]
+    },
+    {
+      "id": "S021_V0",
+      "group_id": "scenario_021",
+      "brand": "Xiaomi",
+      "review_method": "human_reviewed_seed",
+      "text": "Робот-пылесос Xiaomi реально облегчил уборку. Пользуюсь каждый день 😊",
+      "truth": "positive",
+      "predicted": "negative",
+      "predicted_vs_true_margin": 0.0476,
+      "intercept_margin": 0.048813,
+      "sum_feature_margin": -0.001213,
+      "active_ngrams": 11,
+      "favor_predicted": [
+        {
+          "ngram": "пылесос",
+          "tfidf": 0.292053,
+          "margin_contribution": 0.277069
+        },
+        {
+          "ngram": "робот пылесос",
+          "tfidf": 0.319482,
+          "margin_contribution": 0.194006
+        },
+        {
+          "ngram": "робот",
+          "tfidf": 0.319482,
+          "margin_contribution": 0.194006
+        },
+        {
+          "ngram": "каждый",
+          "tfidf": 0.276898,
+          "margin_contribution": 0.152982
+        },
+        {
+          "ngram": "пылесос xiaomi",
+          "tfidf": 0.35864,
+          "margin_contribution": 0.10684
+        }
+      ],
+      "favor_truth": [
+        {
+          "ngram": "реально",
+          "tfidf": 0.232962,
+          "margin_contribution": -0.410919
+        },
+        {
+          "ngram": "день",
+          "tfidf": 0.280323,
+          "margin_contribution": -0.145813
+        },
+        {
+          "ngram": "пользуюсь",
+          "tfidf": 0.319482,
+          "margin_contribution": -0.131152
+        },
+        {
+          "ngram": "каждый день",
+          "tfidf": 0.335734,
+          "margin_contribution": -0.103662
+        },
+        {
+          "ngram": "xiaomi реально",
+          "tfidf": 0.374892,
+          "margin_contribution": -0.06859
+        }
+      ]
+    },
+    {
+      "id": "S204_V0",
+      "group_id": "scenario_204",
+      "brand": "Samsung",
+      "review_method": "human_reviewed_seed",
+      "text": "Поддержка Samsung трижды обещала перезвонить по гарантии и так и не связалась со мной. Неприятный опыт.",
+      "truth": "negative",
+      "predicted": "neutral",
+      "predicted_vs_true_margin": 0.359033,
+      "intercept_margin": 0.145747,
+      "sum_feature_margin": 0.213285,
+      "active_ngrams": 9,
+      "favor_predicted": [
+        {
+          "ngram": "по",
+          "tfidf": 0.240331,
+          "margin_contribution": 0.359043
+        },
+        {
+          "ngram": "со",
+          "tfidf": 0.358691,
+          "margin_contribution": 0.186122
+        },
+        {
+          "ngram": "поддержка",
+          "tfidf": 0.380095,
+          "margin_contribution": 0.149382
+        },
+        {
+          "ngram": "гарантии",
+          "tfidf": 0.411685,
+          "margin_contribution": 0.097036
+        },
+        {
+          "ngram": "опыт",
+          "tfidf": 0.411685,
+          "margin_contribution": 0.065662
+        }
+      ],
+      "favor_truth": [
+        {
+          "ngram": "не",
+          "tfidf": 0.166842,
+          "margin_contribution": -0.35208
+        },
+        {
+          "ngram": "так",
+          "tfidf": 0.286919,
+          "margin_contribution": -0.219208
+        },
+        {
+          "ngram": "так не",
+          "tfidf": 0.446018,
+          "margin_contribution": -0.134027
+        }
+      ]
+    },
+    {
+      "id": "S149_V4",
+      "group_id": "scenario_149",
+      "brand": "Xiaomi",
+      "review_method": "automatic_screening_only",
+      "text": "Недавно купил датчик температуры от Xiaomi. А вот умную розетку с ним объединить в сценарий автоматизации - это реально? Интересно, как это работает в целом.",
+      "truth": "neutral",
+      "predicted": "positive",
+      "predicted_vs_true_margin": 0.124621,
+      "intercept_margin": -0.19456,
+      "sum_feature_margin": 0.319182,
+      "active_ngrams": 18,
+      "favor_predicted": [
+        {
+          "ngram": "это",
+          "tfidf": 0.200161,
+          "margin_contribution": 0.312574
+        },
+        {
+          "ngram": "реально",
+          "tfidf": 0.190964,
+          "margin_contribution": 0.252051
+        },
+        {
+          "ngram": "работает",
+          "tfidf": 0.18294,
+          "margin_contribution": 0.220099
+        },
+        {
+          "ngram": "это реально",
+          "tfidf": 0.229786,
+          "margin_contribution": 0.198236
+        },
+        {
+          "ngram": "датчик",
+          "tfidf": 0.283651,
+          "margin_contribution": 0.146021
+        }
+      ],
+      "favor_truth": [
+        {
+          "ngram": "интересно",
+          "tfidf": 0.175204,
+          "margin_contribution": -0.457335
+        },
+        {
+          "ngram": "как это",
+          "tfidf": 0.251552,
+          "margin_contribution": -0.173824
+        },
+        {
+          "ngram": "интересно как",
+          "tfidf": 0.261886,
+          "margin_contribution": -0.154092
+        },
+        {
+          "ngram": "как",
+          "tfidf": 0.136478,
+          "margin_contribution": -0.12052
+        },
+        {
+          "ngram": "xiaomi вот",
+          "tfidf": 0.307307,
+          "margin_contribution": -0.069198
+        }
+      ]
+    },
+    {
+      "id": "S074_V0",
+      "group_id": "scenario_074",
+      "brand": "Apple",
+      "review_method": "human_reviewed_seed",
+      "text": "Думал, что AirPods будут постоянно выпадать, но ошибся: сидят отлично даже во время тренировки.",
+      "truth": "positive",
+      "predicted": "negative",
+      "predicted_vs_true_margin": 0.881452,
+      "intercept_margin": 0.048813,
+      "sum_feature_margin": 0.832638,
+      "active_ngrams": 13,
+      "favor_predicted": [
+        {
+          "ngram": "постоянно",
+          "tfidf": 0.218175,
+          "margin_contribution": 0.415434
+        },
+        {
+          "ngram": "но",
+          "tfidf": 0.177619,
+          "margin_contribution": 0.313833
+        },
+        {
+          "ngram": "время",
+          "tfidf": 0.265992,
+          "margin_contribution": 0.196625
+        },
+        {
+          "ngram": "во время",
+          "tfidf": 0.28386,
+          "margin_contribution": 0.17962
+        },
+        {
+          "ngram": "во",
+          "tfidf": 0.28386,
+          "margin_contribution": 0.17962
+        }
+      ],
+      "favor_truth": [
+        {
+          "ngram": "airpods",
+          "tfidf": 0.326316,
+          "margin_contribution": -0.216236
+        },
+        {
+          "ngram": "отлично",
+          "tfidf": 0.288256,
+          "margin_contribution": -0.214004
+        },
+        {
+          "ngram": "даже",
+          "tfidf": 0.260207,
+          "margin_contribution": -0.098656
+        },
+        {
+          "ngram": "думал что",
+          "tfidf": 0.326316,
+          "margin_contribution": -0.067189
+        },
+        {
+          "ngram": "думал",
+          "tfidf": 0.298267,
+          "margin_contribution": -0.028507
+        }
+      ]
+    },
+    {
+      "id": "S106_V4",
+      "group_id": "scenario_106",
+      "brand": "Xiaomi",
+      "review_method": "automatic_screening_only",
+      "text": "Xiaomi, спасибо за этот маленький праздник – вылет приложения умного дома. Зато теперь можно вечно мучиться с выключением света вручную.",
+      "truth": "negative",
+      "predicted": "positive",
+      "predicted_vs_true_margin": 0.434365,
+      "intercept_margin": -0.048813,
+      "sum_feature_margin": 0.483178,
+      "active_ngrams": 15,
+      "favor_predicted": [
+        {
+          "ngram": "зато",
+          "tfidf": 0.298303,
+          "margin_contribution": 0.282044
+        },
+        {
+          "ngram": "теперь",
+          "tfidf": 0.165563,
+          "margin_contribution": 0.274454
+        },
+        {
+          "ngram": "спасибо",
+          "tfidf": 0.172125,
+          "margin_contribution": 0.213277
+        },
+        {
+          "ngram": "теперь можно",
+          "tfidf": 0.306247,
+          "margin_contribution": 0.122082
+        },
+        {
+          "ngram": "спасибо за",
+          "tfidf": 0.215365,
+          "margin_contribution": 0.109082
+        }
+      ],
+      "favor_truth": [
+        {
+          "ngram": "вручную",
+          "tfidf": 0.266403,
+          "margin_contribution": -0.234104
+        },
+        {
+          "ngram": "этот",
+          "tfidf": 0.252579,
+          "margin_contribution": -0.171688
+        },
+        {
+          "ngram": "за этот",
+          "tfidf": 0.341966,
+          "margin_contribution": -0.147865
+        },
+        {
+          "ngram": "за",
+          "tfidf": 0.160753,
+          "margin_contribution": -0.07889
+        },
+        {
+          "ngram": "приложения",
+          "tfidf": 0.270527,
+          "margin_contribution": -0.07385
+        }
+      ]
+    }
+  ],
+  "no_retraining": true,
+  "test_not_read": true
+}
