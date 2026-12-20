@@ -1,0 +1,169 @@
+model,mode,id,group_id,brand,text_chars,predicted_sentiment,latency_ms,cpu_time_ms,rss_mib,mps_allocated_mib,mps_driver_mib
+TF-IDF + Logistic Regression,baseline,S007_V0,scenario_007,Apple,68,negative,0.30712,0.321,116.812,,
+TF-IDF + Logistic Regression,baseline,S009_V0,scenario_009,Apple,86,negative,0.92625,0.932,116.812,,
+TF-IDF + Logistic Regression,baseline,S004_V0,scenario_004,Apple,55,neutral,0.93221,0.937,116.812,,
+TF-IDF + Logistic Regression,baseline,S005_V0,scenario_005,Apple,56,neutral,0.87542,0.881,116.812,,
+TF-IDF + Logistic Regression,baseline,S038_V0,scenario_038,Apple,88,positive,0.96417,0.967,116.812,,
+TF-IDF + Logistic Regression,baseline,S039_V0,scenario_039,Apple,82,positive,0.95263,0.955,116.812,,
+TF-IDF + Logistic Regression,baseline,S017_V0,scenario_017,Samsung,73,negative,0.92142,0.924,116.812,,
+TF-IDF + Logistic Regression,baseline,S018_V0,scenario_018,Samsung,65,negative,0.87433,0.879,116.812,,
+TF-IDF + Logistic Regression,baseline,S014_V0,scenario_014,Samsung,71,neutral,0.84654,0.85,116.812,,
+TF-IDF + Logistic Regression,baseline,S015_V0,scenario_015,Samsung,65,neutral,0.90242,0.908,116.812,,
+TF-IDF + Logistic Regression,baseline,S010_V0,scenario_010,Samsung,69,positive,0.89175,0.901,116.812,,
+TF-IDF + Logistic Regression,baseline,S046_V0,scenario_046,Samsung,87,positive,1.09779,1.089,116.812,,
+TF-IDF + Logistic Regression,baseline,S026_V0,scenario_026,Xiaomi,73,negative,1.01475,1.017,116.812,,
+TF-IDF + Logistic Regression,baseline,S027_V0,scenario_027,Xiaomi,77,negative,0.95025,0.957,116.812,,
+TF-IDF + Logistic Regression,baseline,S023_V0,scenario_023,Xiaomi,56,neutral,0.89896,0.901,116.812,,
+TF-IDF + Logistic Regression,baseline,S024_V0,scenario_024,Xiaomi,64,neutral,1.04696,1.05,116.812,,
+TF-IDF + Logistic Regression,baseline,S019_V0,scenario_019,Xiaomi,70,positive,1.05587,1.06,116.812,,
+TF-IDF + Logistic Regression,baseline,S055_V0,scenario_055,Xiaomi,82,positive,0.99292,0.997,116.859,,
+TF-IDF + Logistic Regression,baseline,S035_V0,scenario_035,Huawei,63,negative,0.915,0.919,116.859,,
+TF-IDF + Logistic Regression,baseline,S070_V0,scenario_070,Huawei,80,negative,1.04546,1.049,116.859,,
+TF-IDF + Logistic Regression,baseline,S032_V0,scenario_032,Huawei,66,neutral,1.59717,1.516,116.875,,
+TF-IDF + Logistic Regression,baseline,S068_V0,scenario_068,Huawei,50,neutral,1.10517,1.122,117.031,,
+TF-IDF + Logistic Regression,baseline,S029_V0,scenario_029,Huawei,70,positive,1.20592,1.21,117.031,,
+TF-IDF + Logistic Regression,baseline,S030_V0,scenario_030,Huawei,65,positive,1.07263,1.077,117.031,,
+TF-IDF + Logistic Regression,baseline,S007_V0,scenario_007,Apple,68,negative,1.01279,1.017,117.031,,
+TF-IDF + Logistic Regression,baseline,S009_V0,scenario_009,Apple,86,negative,1.15996,1.166,117.031,,
+TF-IDF + Logistic Regression,baseline,S004_V0,scenario_004,Apple,55,neutral,1.05671,1.063,117.031,,
+TF-IDF + Logistic Regression,baseline,S005_V0,scenario_005,Apple,56,neutral,1.10421,1.115,117.031,,
+TF-IDF + Logistic Regression,baseline,S038_V0,scenario_038,Apple,88,positive,1.15808,1.15,117.031,,
+TF-IDF + Logistic Regression,baseline,S039_V0,scenario_039,Apple,82,positive,0.97404,0.977,117.031,,
+TF-IDF + Logistic Regression,baseline,S017_V0,scenario_017,Samsung,73,negative,0.93287,0.936,117.031,,
+TF-IDF + Logistic Regression,baseline,S018_V0,scenario_018,Samsung,65,negative,1.20992,1.216,117.031,,
+TF-IDF + Logistic Regression,baseline,S014_V0,scenario_014,Samsung,71,neutral,1.07912,1.082,117.031,,
+TF-IDF + Logistic Regression,baseline,S015_V0,scenario_015,Samsung,65,neutral,1.18883,1.185,117.031,,
+TF-IDF + Logistic Regression,baseline,S010_V0,scenario_010,Samsung,69,positive,1.08442,1.074,117.031,,
+TF-IDF + Logistic Regression,baseline,S046_V0,scenario_046,Samsung,87,positive,1.20137,1.192,117.031,,
+TF-IDF + Logistic Regression,baseline,S026_V0,scenario_026,Xiaomi,73,negative,1.10971,1.093,117.031,,
+TF-IDF + Logistic Regression,baseline,S027_V0,scenario_027,Xiaomi,77,negative,1.09812,1.095,117.031,,
+TF-IDF + Logistic Regression,baseline,S023_V0,scenario_023,Xiaomi,56,neutral,0.91879,0.922,117.031,,
+TF-IDF + Logistic Regression,baseline,S024_V0,scenario_024,Xiaomi,64,neutral,1.01904,1.011,117.031,,
+TF-IDF + Logistic Regression,baseline,S019_V0,scenario_019,Xiaomi,70,positive,0.89292,0.896,117.031,,
+TF-IDF + Logistic Regression,baseline,S055_V0,scenario_055,Xiaomi,82,positive,0.87325,0.876,117.031,,
+TF-IDF + Logistic Regression,baseline,S035_V0,scenario_035,Huawei,63,negative,0.86988,0.873,117.031,,
+TF-IDF + Logistic Regression,baseline,S070_V0,scenario_070,Huawei,80,negative,0.96854,0.971,117.031,,
+TF-IDF + Logistic Regression,baseline,S032_V0,scenario_032,Huawei,66,neutral,1.03337,1.042,117.031,,
+TF-IDF + Logistic Regression,baseline,S068_V0,scenario_068,Huawei,50,neutral,0.92021,0.923,117.047,,
+TF-IDF + Logistic Regression,baseline,S029_V0,scenario_029,Huawei,70,positive,1.10308,1.098,117.047,,
+TF-IDF + Logistic Regression,baseline,S030_V0,scenario_030,Huawei,65,positive,1.03696,1.039,117.047,,
+TF-IDF + Logistic Regression,baseline,S007_V0,scenario_007,Apple,68,negative,0.895,0.897,117.047,,
+TF-IDF + Logistic Regression,baseline,S009_V0,scenario_009,Apple,86,negative,1.02767,1.03,117.047,,
+TF-IDF + Logistic Regression,baseline,S004_V0,scenario_004,Apple,55,neutral,0.919,0.923,117.047,,
+TF-IDF + Logistic Regression,baseline,S005_V0,scenario_005,Apple,56,neutral,0.90267,0.905,117.047,,
+TF-IDF + Logistic Regression,baseline,S038_V0,scenario_038,Apple,88,positive,0.89879,0.902,117.047,,
+TF-IDF + Logistic Regression,baseline,S039_V0,scenario_039,Apple,82,positive,0.9625,0.965,117.047,,
+TF-IDF + Logistic Regression,baseline,S017_V0,scenario_017,Samsung,73,negative,0.93817,0.931,117.047,,
+TF-IDF + Logistic Regression,baseline,S018_V0,scenario_018,Samsung,65,negative,0.93071,0.934,117.047,,
+TF-IDF + Logistic Regression,baseline,S014_V0,scenario_014,Samsung,71,neutral,1.18154,1.175,117.047,,
+TF-IDF + Logistic Regression,baseline,S015_V0,scenario_015,Samsung,65,neutral,0.90908,0.913,117.047,,
+TF-IDF + Logistic Regression,baseline,S010_V0,scenario_010,Samsung,69,positive,1.01696,1.021,117.047,,
+TF-IDF + Logistic Regression,baseline,S046_V0,scenario_046,Samsung,87,positive,0.8815,0.884,117.047,,
+TF-IDF + Logistic Regression,baseline,S026_V0,scenario_026,Xiaomi,73,negative,0.84688,0.85,117.047,,
+TF-IDF + Logistic Regression,baseline,S027_V0,scenario_027,Xiaomi,77,negative,1.01125,1.015,117.047,,
+TF-IDF + Logistic Regression,baseline,S023_V0,scenario_023,Xiaomi,56,neutral,0.86,0.865,117.047,,
+TF-IDF + Logistic Regression,baseline,S024_V0,scenario_024,Xiaomi,64,neutral,0.86187,0.869,117.047,,
+TF-IDF + Logistic Regression,baseline,S019_V0,scenario_019,Xiaomi,70,positive,0.8475,0.853,117.047,,
+TF-IDF + Logistic Regression,baseline,S055_V0,scenario_055,Xiaomi,82,positive,0.86717,0.872,117.047,,
+TF-IDF + Logistic Regression,baseline,S035_V0,scenario_035,Huawei,63,negative,0.86146,0.864,117.047,,
+TF-IDF + Logistic Regression,baseline,S070_V0,scenario_070,Huawei,80,negative,0.96262,0.966,117.047,,
+TF-IDF + Logistic Regression,baseline,S032_V0,scenario_032,Huawei,66,neutral,0.81662,0.821,117.047,,
+TF-IDF + Logistic Regression,baseline,S068_V0,scenario_068,Huawei,50,neutral,0.9545,0.958,117.047,,
+TF-IDF + Logistic Regression,baseline,S029_V0,scenario_029,Huawei,70,positive,0.86337,0.865,117.047,,
+TF-IDF + Logistic Regression,baseline,S030_V0,scenario_030,Huawei,65,positive,0.90596,0.909,117.047,,
+TF-IDF + Logistic Regression,baseline,S007_V0,scenario_007,Apple,68,negative,0.87642,0.881,117.047,,
+TF-IDF + Logistic Regression,baseline,S009_V0,scenario_009,Apple,86,negative,0.92492,0.962,117.047,,
+TF-IDF + Logistic Regression,baseline,S004_V0,scenario_004,Apple,55,neutral,0.89867,0.902,117.047,,
+TF-IDF + Logistic Regression,baseline,S005_V0,scenario_005,Apple,56,neutral,0.97425,0.978,117.047,,
+TF-IDF + Logistic Regression,baseline,S038_V0,scenario_038,Apple,88,positive,0.99904,1.001,117.047,,
+TF-IDF + Logistic Regression,baseline,S039_V0,scenario_039,Apple,82,positive,0.93792,0.94,117.047,,
+TF-IDF + Logistic Regression,baseline,S017_V0,scenario_017,Samsung,73,negative,0.84633,0.85,117.047,,
+TF-IDF + Logistic Regression,baseline,S018_V0,scenario_018,Samsung,65,negative,0.8715,0.874,117.062,,
+TF-IDF + Logistic Regression,baseline,S014_V0,scenario_014,Samsung,71,neutral,1.05979,1.066,117.062,,
+TF-IDF + Logistic Regression,baseline,S015_V0,scenario_015,Samsung,65,neutral,1.01121,1.015,117.062,,
+TF-IDF + Logistic Regression,baseline,S010_V0,scenario_010,Samsung,69,positive,1.02338,1.027,117.062,,
+TF-IDF + Logistic Regression,baseline,S046_V0,scenario_046,Samsung,87,positive,1.01821,1.021,117.062,,
+TF-IDF + Logistic Regression,baseline,S026_V0,scenario_026,Xiaomi,73,negative,1.0305,1.027,117.062,,
+TF-IDF + Logistic Regression,baseline,S027_V0,scenario_027,Xiaomi,77,negative,0.97262,0.975,117.078,,
+TF-IDF + Logistic Regression,baseline,S023_V0,scenario_023,Xiaomi,56,neutral,0.90313,0.91,117.078,,
+TF-IDF + Logistic Regression,baseline,S024_V0,scenario_024,Xiaomi,64,neutral,0.92325,0.929,117.078,,
+TF-IDF + Logistic Regression,baseline,S019_V0,scenario_019,Xiaomi,70,positive,0.88812,0.892,117.078,,
+TF-IDF + Logistic Regression,baseline,S055_V0,scenario_055,Xiaomi,82,positive,0.94567,0.948,117.078,,
+TF-IDF + Logistic Regression,baseline,S035_V0,scenario_035,Huawei,63,negative,0.88279,0.885,117.078,,
+TF-IDF + Logistic Regression,baseline,S070_V0,scenario_070,Huawei,80,negative,0.85587,0.862,117.078,,
+TF-IDF + Logistic Regression,baseline,S032_V0,scenario_032,Huawei,66,neutral,0.89071,0.894,117.078,,
+TF-IDF + Logistic Regression,baseline,S068_V0,scenario_068,Huawei,50,neutral,0.99754,1.001,117.078,,
+TF-IDF + Logistic Regression,baseline,S029_V0,scenario_029,Huawei,70,positive,0.96392,0.966,117.078,,
+TF-IDF + Logistic Regression,baseline,S030_V0,scenario_030,Huawei,65,positive,0.96917,0.972,117.078,,
+TF-IDF + Logistic Regression,baseline,S007_V0,scenario_007,Apple,68,negative,0.91204,0.915,117.078,,
+TF-IDF + Logistic Regression,baseline,S009_V0,scenario_009,Apple,86,negative,0.94179,0.95,117.078,,
+TF-IDF + Logistic Regression,baseline,S004_V0,scenario_004,Apple,55,neutral,0.97017,0.972,117.078,,
+TF-IDF + Logistic Regression,baseline,S005_V0,scenario_005,Apple,56,neutral,0.99404,0.99,117.078,,
+TF-IDF + Logistic Regression,baseline,S038_V0,scenario_038,Apple,88,positive,0.87779,0.88,117.078,,
+TF-IDF + Logistic Regression,baseline,S039_V0,scenario_039,Apple,82,positive,1.00992,1.013,117.078,,
+TF-IDF + Logistic Regression,baseline,S017_V0,scenario_017,Samsung,73,negative,0.98225,0.985,117.078,,
+TF-IDF + Logistic Regression,baseline,S018_V0,scenario_018,Samsung,65,negative,1.01192,1.014,117.078,,
+TF-IDF + Logistic Regression,baseline,S014_V0,scenario_014,Samsung,71,neutral,1.15517,1.162,117.078,,
+TF-IDF + Logistic Regression,baseline,S015_V0,scenario_015,Samsung,65,neutral,1.12888,1.132,117.078,,
+TF-IDF + Logistic Regression,baseline,S010_V0,scenario_010,Samsung,69,positive,1.00108,1.004,117.078,,
+TF-IDF + Logistic Regression,baseline,S046_V0,scenario_046,Samsung,87,positive,0.93317,0.935,117.078,,
+TF-IDF + Logistic Regression,baseline,S026_V0,scenario_026,Xiaomi,73,negative,1.04496,1.052,117.078,,
+TF-IDF + Logistic Regression,baseline,S027_V0,scenario_027,Xiaomi,77,negative,1.14625,1.15,117.078,,
+TF-IDF + Logistic Regression,baseline,S023_V0,scenario_023,Xiaomi,56,neutral,0.96029,0.965,117.078,,
+TF-IDF + Logistic Regression,baseline,S024_V0,scenario_024,Xiaomi,64,neutral,0.95542,0.958,117.078,,
+TF-IDF + Logistic Regression,baseline,S019_V0,scenario_019,Xiaomi,70,positive,0.94083,0.945,117.078,,
+TF-IDF + Logistic Regression,baseline,S055_V0,scenario_055,Xiaomi,82,positive,0.96558,0.97,117.078,,
+TF-IDF + Logistic Regression,baseline,S035_V0,scenario_035,Huawei,63,negative,1.11438,1.118,117.078,,
+TF-IDF + Logistic Regression,baseline,S070_V0,scenario_070,Huawei,80,negative,1.02083,1.025,117.078,,
+TF-IDF + Logistic Regression,baseline,S032_V0,scenario_032,Huawei,66,neutral,0.94742,0.953,117.078,,
+TF-IDF + Logistic Regression,baseline,S068_V0,scenario_068,Huawei,50,neutral,0.92521,0.928,117.078,,
+TF-IDF + Logistic Regression,baseline,S029_V0,scenario_029,Huawei,70,positive,0.93254,0.936,117.078,,
+TF-IDF + Logistic Regression,baseline,S030_V0,scenario_030,Huawei,65,positive,0.92037,0.925,117.078,,
+Qwen2.5-1.5B-Instruct,zero-shot,S007_V0,scenario_007,Apple,68,negative,203.86512,48.382,320.844,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S007_V0,scenario_007,Apple,68,negative,422.09662,67.319,321.406,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S009_V0,scenario_009,Apple,86,negative,218.0465,34.174,321.719,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S009_V0,scenario_009,Apple,86,negative,417.42512,72.985,322.188,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S004_V0,scenario_004,Apple,55,neutral,205.41692,51.869,322.484,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S004_V0,scenario_004,Apple,55,neutral,407.09417,57.107,323.047,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S005_V0,scenario_005,Apple,56,neutral,206.20867,55.283,323.406,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S005_V0,scenario_005,Apple,56,neutral,404.74137,68.527,323.859,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S038_V0,scenario_038,Apple,88,positive,219.90579,54.878,324.516,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S038_V0,scenario_038,Apple,88,positive,449.52546,70.351,323.484,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S039_V0,scenario_039,Apple,82,positive,206.57129,59.537,323.281,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S039_V0,scenario_039,Apple,82,positive,421.37346,64.894,323.438,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S017_V0,scenario_017,Samsung,73,negative,213.22458,53.652,323.906,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S017_V0,scenario_017,Samsung,73,neutral,434.93442,64.9,324.188,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S018_V0,scenario_018,Samsung,65,negative,231.68708,51.746,324.453,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S018_V0,scenario_018,Samsung,65,negative,420.58754,61.239,324.469,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S014_V0,scenario_014,Samsung,71,neutral,212.16442,49.213,323.562,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S014_V0,scenario_014,Samsung,71,neutral,419.97813,51.793,323.734,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S015_V0,scenario_015,Samsung,65,positive,205.66996,50.755,324.125,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S015_V0,scenario_015,Samsung,65,neutral,420.57083,60.234,323.844,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S010_V0,scenario_010,Samsung,69,positive,211.68158,46.743,324.031,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S010_V0,scenario_010,Samsung,69,positive,417.46008,46.223,324.188,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S046_V0,scenario_046,Samsung,87,positive,218.37229,43.726,324.422,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S046_V0,scenario_046,Samsung,87,positive,417.14292,57.267,324.531,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S026_V0,scenario_026,Xiaomi,73,negative,205.44988,34.134,324.75,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S026_V0,scenario_026,Xiaomi,73,negative,416.85763,58.675,324.859,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S027_V0,scenario_027,Xiaomi,77,negative,205.37546,43.819,325.047,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S027_V0,scenario_027,Xiaomi,77,negative,417.94579,46.69,325.234,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S023_V0,scenario_023,Xiaomi,56,positive,206.14517,34.863,325.406,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S023_V0,scenario_023,Xiaomi,56,neutral,409.96117,63.268,325.578,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S024_V0,scenario_024,Xiaomi,64,positive,208.69821,52.876,325.703,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S024_V0,scenario_024,Xiaomi,64,neutral,423.53667,52.951,326.031,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S019_V0,scenario_019,Xiaomi,70,positive,209.11129,51.598,326.234,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S019_V0,scenario_019,Xiaomi,70,positive,419.62467,58.252,326.375,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S055_V0,scenario_055,Xiaomi,82,positive,219.58471,50.395,326.641,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S055_V0,scenario_055,Xiaomi,82,positive,436.27942,60.158,327.312,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S035_V0,scenario_035,Huawei,63,negative,209.52804,49.688,327.453,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S035_V0,scenario_035,Huawei,63,negative,405.45771,61.34,327.641,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S070_V0,scenario_070,Huawei,80,positive,216.44792,48.381,327.875,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S070_V0,scenario_070,Huawei,80,positive,418.38442,50.627,327.953,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S032_V0,scenario_032,Huawei,66,positive,205.5675,44.452,328.047,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S032_V0,scenario_032,Huawei,66,neutral,410.78517,57.196,328.359,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S068_V0,scenario_068,Huawei,50,neutral,205.02021,34.477,328.438,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S068_V0,scenario_068,Huawei,50,neutral,403.87354,54.528,328.578,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S029_V0,scenario_029,Huawei,70,positive,207.08042,47.479,328.734,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S029_V0,scenario_029,Huawei,70,positive,417.5145,46.969,328.875,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,zero-shot,S030_V0,scenario_030,Huawei,65,positive,205.35808,45.049,329.0,2968.777,3192.625
+Qwen2.5-1.5B-Instruct,few-shot,S030_V0,scenario_030,Huawei,65,positive,417.16467,53.839,329.172,2968.777,3192.625
