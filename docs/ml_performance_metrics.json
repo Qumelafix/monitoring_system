@@ -1,0 +1,115 @@
+{
+  "responsible": "ML-инженер",
+  "protocol": "локальный последовательный инференс; warm-up исключён из замеров; только train, без test/val",
+  "environment": {
+    "timestamp_utc": "2026-12-20T11:53:29.145854+00:00",
+    "platform": "macOS-15.4.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "chip": "Apple M1 Pro",
+    "python": "3.13.0",
+    "git_commit": "89aef8b53f15c8897dfcb2c326dfdea15dce14f1",
+    "sklearn": "1.10.0",
+    "joblib": "1.6.0",
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "hashes_sha256": {
+      "train": "83e91d19b6c94aa306f77d9a93e5456dd86410fe848dfea31d92eb533a9902ff",
+      "baseline_joblib": "f7844472aeea2de4e7097537924d9c0404b3f06a7da319d77d86f6383d40375f",
+      "few_shot_examples": "9aaadbd12ed838caf4f47e6fa3c4e7bd3068581ae4c1caecf9e35e935a07a770",
+      "qwen_source": "b944dd3740275d82d636cd075ee43397a45a8a2be6386d63a79e34d43619a537"
+    },
+    "selected_sample_ids": [
+      "S007_V0",
+      "S009_V0",
+      "S004_V0",
+      "S005_V0",
+      "S038_V0",
+      "S039_V0",
+      "S017_V0",
+      "S018_V0",
+      "S014_V0",
+      "S015_V0",
+      "S010_V0",
+      "S046_V0",
+      "S026_V0",
+      "S027_V0",
+      "S023_V0",
+      "S024_V0",
+      "S019_V0",
+      "S055_V0",
+      "S035_V0",
+      "S070_V0",
+      "S032_V0",
+      "S068_V0",
+      "S029_V0",
+      "S030_V0"
+    ]
+  },
+  "protocol_parameters": {
+    "samples": 24,
+    "unique_groups": 24,
+    "warmup_per_model_mode": 2,
+    "baseline_repeats": 5,
+    "qwen_repeats": 1,
+    "mps_sync_before_and_after_each_request": true
+  },
+  "measured": {
+    "baseline": {
+      "n": 120,
+      "mean_ms": 0.9748,
+      "median_ms": 0.9579,
+      "p95_ms": 1.161,
+      "min_ms": 0.3071,
+      "max_ms": 1.5972,
+      "sequential_inference_per_second": 1025.8223,
+      "mean_process_cpu_ms": 0.9773,
+      "peak_sampled_process_rss_mib": 117.078,
+      "peak_sampled_mps_allocated_mib": null,
+      "peak_sampled_mps_driver_mib": null
+    },
+    "zero-shot": {
+      "n": 24,
+      "mean_ms": 210.6742,
+      "median_ms": 207.8893,
+      "p95_ms": 219.8576,
+      "min_ms": 203.8651,
+      "max_ms": 231.6871,
+      "sequential_inference_per_second": 4.7467,
+      "mean_process_cpu_ms": 47.382,
+      "peak_sampled_process_rss_mib": 329.0,
+      "peak_sampled_mps_allocated_mib": 2968.777,
+      "peak_sampled_mps_driver_mib": 3192.625
+    },
+    "few-shot": {
+      "n": 24,
+      "mean_ms": 418.7631,
+      "median_ms": 417.7301,
+      "p95_ms": 436.0777,
+      "min_ms": 403.8735,
+      "max_ms": 449.5255,
+      "sequential_inference_per_second": 2.388,
+      "mean_process_cpu_ms": 58.6388,
+      "peak_sampled_process_rss_mib": 329.172,
+      "peak_sampled_mps_allocated_mib": 2968.777,
+      "peak_sampled_mps_driver_mib": 3192.625
+    },
+    "startup": {
+      "baseline_load_s": 0.6879,
+      "qwen_import_and_load_s": 7.6577
+    },
+    "device": "mps",
+    "memory": {
+      "rss_before_baseline_mib": 25.781,
+      "rss_after_baseline_mib": 116.531,
+      "sampled_rss_peak_baseline_mib": 117.078,
+      "rss_before_qwen_mib": 117.047,
+      "rss_after_qwen_mib": 135.734,
+      "sampled_rss_peak_total_mib": 3502.828,
+      "mps_allocated_after_load_mib": 2968.777,
+      "mps_driver_after_load_mib": 3152.375,
+      "max_mps_allocated_mib": 2968.777,
+      "max_mps_driver_mib": 3192.625
+    }
+  },
+  "per_request_csv": "docs/ml_performance_timings.csv"
+}
