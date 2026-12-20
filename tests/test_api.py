@@ -1,6 +1,7 @@
 """Тесты REST API с подменённым ML-сервисом (без загрузки весов Qwen)."""
 
 import json
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -15,6 +16,7 @@ from app.api.model_service import (
     ModelUnavailableError,
     load_few_shot_examples,
 )
+from app.api.request_log import RequestLog
 
 BRANDS = ["Apple", "Samsung", "Xiaomi", "Huawei"]
 
@@ -47,7 +49,9 @@ class TestPredictApi(unittest.TestCase):
 
     def setUp(self):
         self.service = FakeService()
-        self.client = TestClient(create_app(service=self.service, preload=False))
+        self.client = TestClient(
+            create_app(service=self.service, preload=False, request_log=RequestLog(None))
+        )
 
     def post(self, payload):
         return self.client.post("/predict", json=payload)
@@ -126,6 +130,48 @@ class TestPredictApi(unittest.TestCase):
         self.service.qwen_bad_output = True
         response = self.post({"text": "Ок", "brand": "Apple", "model": "qwen", "mode": "few-shot"})
         self.assertEqual(response.status_code, 500)
+
+
+class TestRequestLog(unittest.TestCase):
+
+    def make_client(self, log_text=False):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name) / "requests.jsonl"
+        app = create_app(service=FakeService(), preload=False, request_log=RequestLog(self.path, log_text))
+        return TestClient(app)
+
+    def records(self):
+        return [json.loads(line) for line in self.path.read_text(encoding="utf-8").splitlines()]
+
+    def test_prediction_logged_without_text(self):
+        client = self.make_client()
+        response = client.post("/predict", json={"text": "Секретный текст", "brand": "Apple", "model": "baseline"})
+        self.assertIn("X-Request-ID", response.headers)
+        self.assertIn("X-Process-Time-Ms", response.headers)
+        records = self.records()
+        prediction = next(r for r in records if r["event"] == "prediction")
+        http = next(r for r in records if r["event"] == "http_request")
+        self.assertEqual(prediction["request_id"], http["request_id"])
+        self.assertEqual(prediction["sentiment"], "positive")
+        self.assertEqual(prediction["text_length"], len("Секретный текст"))
+        self.assertNotIn("text", prediction)
+        self.assertNotIn("Секретный", self.path.read_text(encoding="utf-8"))
+        self.assertEqual(http["status"], 200)
+        self.assertIn("duration_ms", http)
+
+    def test_text_logged_when_enabled(self):
+        client = self.make_client(log_text=True)
+        client.post("/predict", json={"text": "Отлично", "brand": "Apple", "model": "baseline"})
+        prediction = next(r for r in self.records() if r["event"] == "prediction")
+        self.assertEqual(prediction["text"], "Отлично")
+
+    def test_rejected_request_logged(self):
+        client = self.make_client()
+        client.post("/predict", json={"text": "", "brand": "Apple", "model": "baseline"})
+        records = self.records()
+        self.assertEqual([r["event"] for r in records], ["http_request"])
+        self.assertEqual(records[0]["status"], 422)
 
 
 class FakeQwen:

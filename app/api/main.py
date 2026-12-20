@@ -6,13 +6,18 @@
 Документация OpenAPI: /docs (Swagger UI), /redoc, /openapi.json.
 
 Переменные окружения:
-    QWEN_PRELOAD=1  — загрузить Qwen при старте, а не при первом запросе.
+    QWEN_PRELOAD=1      — загрузить Qwen при старте, а не при первом запросе.
+    REQUEST_LOG_PATH    — файл журнала запросов JSONL (по умолчанию logs/requests.jsonl,
+                          пустое значение отключает файл).
+    REQUEST_LOG_TEXT=1  — писать в журнал полный текст сообщения (по умолчанию только длину и хеш).
 """
 
 from __future__ import annotations
 
 import logging
 import os
+import time
+import uuid
 from contextlib import asynccontextmanager
 from typing import Optional
 
@@ -24,6 +29,7 @@ from app.api.model_service import (
     ModelService,
     ModelUnavailableError,
 )
+from app.api.request_log import RequestLog
 from app.api.schemas import (
     ErrorResponse,
     HealthResponse,
@@ -45,10 +51,15 @@ def _env_flag(name: str) -> bool:
     return os.getenv(name, "").strip().lower() in {"1", "true", "yes"}
 
 
-def create_app(service: Optional[ModelService] = None, preload: bool = True) -> FastAPI:
+def create_app(
+    service: Optional[ModelService] = None,
+    preload: bool = True,
+    request_log: Optional[RequestLog] = None,
+) -> FastAPI:
     """Создаёт приложение. В тестах передаётся подменённый сервис и preload=False."""
 
     model_service = service or ModelService()
+    journal = request_log or RequestLog.from_env()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -71,6 +82,31 @@ def create_app(service: Optional[ModelService] = None, preload: bool = True) -> 
         lifespan=lifespan,
     )
     app.state.model_service = model_service
+    app.state.request_log = journal
+
+    @app.middleware("http")
+    async def log_requests(request: Request, call_next):
+        """Журнал каждого запроса: код ответа и время обработки; заголовки X-Request-ID, X-Process-Time-Ms."""
+        request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
+        request.state.request_id = request_id
+        start = time.perf_counter()
+        status_code = 500
+        try:
+            response = await call_next(request)
+            status_code = response.status_code
+        finally:
+            duration_ms = round((time.perf_counter() - start) * 1000, 2)
+            journal.write(
+                "http_request",
+                request_id=request_id,
+                method=request.method,
+                path=request.url.path,
+                status=status_code,
+                duration_ms=duration_ms,
+            )
+        response.headers["X-Request-ID"] = request_id
+        response.headers["X-Process-Time-Ms"] = str(duration_ms)
+        return response
 
     def get_service(request: Request) -> ModelService:
         return request.app.state.model_service
@@ -118,13 +154,16 @@ def create_app(service: Optional[ModelService] = None, preload: bool = True) -> 
         },
     )
     def predict(
-        request: PredictRequest, service: ModelService = Depends(get_service)
+        request: PredictRequest,
+        http_request: Request,
+        service: ModelService = Depends(get_service),
     ) -> PredictResponse:
         """Классифицирует одно сообщение выбранной моделью.
 
         Обработчик синхронный: FastAPI выполняет его в пуле потоков, поэтому
         долгая генерация Qwen не блокирует цикл событий (и /health).
         """
+        start = time.perf_counter()
         if request.model is ModelName.BASELINE:
             label, confidence = service.predict_baseline(request.text)
             mode = None
@@ -132,6 +171,19 @@ def create_app(service: Optional[ModelService] = None, preload: bool = True) -> 
             label = service.predict_qwen(request.text, request.brand.value, request.mode.value)
             confidence = None
             mode = request.mode
+        inference_ms = round((time.perf_counter() - start) * 1000, 2)
+
+        journal.write(
+            "prediction",
+            request_id=getattr(http_request.state, "request_id", None),
+            brand=request.brand.value,
+            model=request.model.value,
+            mode=mode.value if mode else None,
+            sentiment=label,
+            confidence=confidence,
+            inference_ms=inference_ms,
+            **journal.text_fields(request.text),
+        )
 
         return PredictResponse(
             brand=request.brand,
