@@ -1,0 +1,44 @@
+[
+  {
+    "id": "S002_V0",
+    "group_id": "scenario_002",
+    "brand": "Apple",
+    "text": "Часам Apple уже три года, а работают без единого сбоя. Отличная покупка!",
+    "sentiment": "positive"
+  },
+  {
+    "id": "S028_V0",
+    "group_id": "scenario_028",
+    "brand": "Huawei",
+    "text": "Часы Huawei приятно удивили автономностью: заряжаю раз в неделю.",
+    "sentiment": "positive"
+  },
+  {
+    "id": "S013_V0",
+    "group_id": "scenario_013",
+    "brand": "Samsung",
+    "text": "Samsung представила новую серию смартфонов на сегодняшней презентации.",
+    "sentiment": "neutral"
+  },
+  {
+    "id": "S022_V0",
+    "group_id": "scenario_022",
+    "brand": "Xiaomi",
+    "text": "Для Xiaomi вышла новая версия прошивки. Размер обновления — около 2 ГБ.",
+    "sentiment": "neutral"
+  },
+  {
+    "id": "S016_V0",
+    "group_id": "scenario_016",
+    "brand": "Samsung",
+    "text": "Будильник Samsung не сработал после обновления. Из-за этого опоздал на работу.",
+    "sentiment": "negative"
+  },
+  {
+    "id": "S034_V0",
+    "group_id": "scenario_034",
+    "brand": "Huawei",
+    "text": "Часы Huawei перестали синхронизировать тренировки с приложением. Очень неудобно.",
+    "sentiment": "negative"
+  }
+]
