@@ -1,0 +1,792 @@
+{
+  "study": "step47_linear_svc_grouped_cv_comparison",
+  "executor": "ML-инженер",
+  "created_utc": "2026-12-20T11:36:34.297837+00:00",
+  "experiment_type": "retrospective_exploratory_after_final_test_was_seen",
+  "test_used": false,
+  "train_rows": 840,
+  "train_groups": 168,
+  "val_rows": 180,
+  "val_groups": 36,
+  "train_sha256": "83e91d19b6c94aa306f77d9a93e5456dd86410fe848dfea31d92eb533a9902ff",
+  "val_sha256": "04baea2a69d306df7af0601ab38e8620a183dee542813abb67da472bebe3bb59",
+  "python_version": "3.13.0",
+  "sklearn_version": "1.10.0",
+  "cv_method": "StratifiedGroupKFold",
+  "cv_folds": 4,
+  "seed": 42,
+  "best_trial_id": "svc_w1_min1_C10",
+  "best_cv_mean_macro_f1": 0.9001513273717712,
+  "all_trials": [
+    {
+      "trial_id": "svc_w1_min1_C0.1",
+      "configuration": {
+        "ngram_range": [
+          1,
+          1
+        ],
+        "min_df": 1,
+        "C": 0.1,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 22,
+          "accuracy": 0.8952380952380953,
+          "macro_precision": 0.8990948480531813,
+          "macro_recall": 0.8948201285004714,
+          "macro_f1": 0.8948157430613571,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 30,
+          "accuracy": 0.8571428571428571,
+          "macro_precision": 0.8585335542667772,
+          "macro_recall": 0.8578057718290418,
+          "macro_f1": 0.8581390154528314,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 23,
+          "accuracy": 0.8904761904761904,
+          "macro_precision": 0.8959123972169513,
+          "macro_recall": 0.8909819483348894,
+          "macro_f1": 0.8915939581574257,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 17,
+          "accuracy": 0.919047619047619,
+          "macro_precision": 0.920869921554853,
+          "macro_recall": 0.9195646035964989,
+          "macro_f1": 0.9199983924121855,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.89113677727095,
+      "std_macro_f1": 0.025400714669840965,
+      "duration_seconds": 0.05408458299643826
+    },
+    {
+      "trial_id": "svc_w1_min1_C1",
+      "configuration": {
+        "ngram_range": [
+          1,
+          1
+        ],
+        "min_df": 1,
+        "C": 1.0,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 19,
+          "accuracy": 0.9095238095238095,
+          "macro_precision": 0.9118851612522499,
+          "macro_recall": 0.9092438690111685,
+          "macro_f1": 0.9091358024691357,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 33,
+          "accuracy": 0.8428571428571429,
+          "macro_precision": 0.8428989395309053,
+          "macro_recall": 0.8435181135119897,
+          "macro_f1": 0.8431246492167969,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 20,
+          "accuracy": 0.9047619047619048,
+          "macro_precision": 0.905842731829574,
+          "macro_recall": 0.9052754435107376,
+          "macro_f1": 0.9046950909377905,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 12,
+          "accuracy": 0.9428571428571428,
+          "macro_precision": 0.9442629668657064,
+          "macro_recall": 0.943195957589742,
+          "macro_f1": 0.9435937612669235,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.9001373259726617,
+      "std_macro_f1": 0.04179574491934175,
+      "duration_seconds": 0.05694270798994694
+    },
+    {
+      "trial_id": "svc_w1_min1_C10",
+      "configuration": {
+        "ngram_range": [
+          1,
+          1
+        ],
+        "min_df": 1,
+        "C": 10.0,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 20,
+          "accuracy": 0.9047619047619048,
+          "macro_precision": 0.9061591143634488,
+          "macro_recall": 0.9046161024115708,
+          "macro_f1": 0.904821058858326,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 32,
+          "accuracy": 0.8476190476190476,
+          "macro_precision": 0.847594967260723,
+          "macro_recall": 0.8482800182738947,
+          "macro_f1": 0.8475937752116565,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 19,
+          "accuracy": 0.9095238095238095,
+          "macro_precision": 0.9099706572769953,
+          "macro_recall": 0.9101774042950513,
+          "macro_f1": 0.9092198674809772,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 13,
+          "accuracy": 0.9380952380952381,
+          "macro_precision": 0.939760176404012,
+          "macro_recall": 0.93862974754408,
+          "macro_f1": 0.9389706079361252,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.9001513273717712,
+      "std_macro_f1": 0.0381806130755126,
+      "duration_seconds": 0.06927999999606982
+    },
+    {
+      "trial_id": "svc_w1_min2_C0.1",
+      "configuration": {
+        "ngram_range": [
+          1,
+          1
+        ],
+        "min_df": 2,
+        "C": 0.1,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 24,
+          "accuracy": 0.8857142857142857,
+          "macro_precision": 0.8883277216610551,
+          "macro_recall": 0.885296318976662,
+          "macro_f1": 0.8845679012345679,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 32,
+          "accuracy": 0.8476190476190476,
+          "macro_precision": 0.8490429505135387,
+          "macro_recall": 0.8482129491927409,
+          "macro_f1": 0.8485983602771924,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 28,
+          "accuracy": 0.8666666666666667,
+          "macro_precision": 0.8699722177983048,
+          "macro_recall": 0.8675692499221911,
+          "macro_f1": 0.8675464817762166,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 17,
+          "accuracy": 0.919047619047619,
+          "macro_precision": 0.9212770733897496,
+          "macro_recall": 0.9197778232127036,
+          "macro_f1": 0.9204243915490116,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.880284283709247,
+      "std_macro_f1": 0.030527730444730113,
+      "duration_seconds": 0.05438870799844153
+    },
+    {
+      "trial_id": "svc_w1_min2_C1",
+      "configuration": {
+        "ngram_range": [
+          1,
+          1
+        ],
+        "min_df": 2,
+        "C": 1.0,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 23,
+          "accuracy": 0.8904761904761904,
+          "macro_precision": 0.8935784328189391,
+          "macro_recall": 0.8902613750133653,
+          "macro_f1": 0.89054921471076,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 34,
+          "accuracy": 0.8380952380952381,
+          "macro_precision": 0.8393790849673204,
+          "macro_recall": 0.8386871956375935,
+          "macro_f1": 0.8389503905800942,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 21,
+          "accuracy": 0.9,
+          "macro_precision": 0.8995443247721625,
+          "macro_recall": 0.9010504201680672,
+          "macro_f1": 0.9000733739551382,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 18,
+          "accuracy": 0.9142857142857143,
+          "macro_precision": 0.9154073078832842,
+          "macro_recall": 0.9154073078832842,
+          "macro_f1": 0.9151445569356017,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.8861793840453985,
+      "std_macro_f1": 0.033074146196896234,
+      "duration_seconds": 0.0582460000005085
+    },
+    {
+      "trial_id": "svc_w1_min2_C10",
+      "configuration": {
+        "ngram_range": [
+          1,
+          1
+        ],
+        "min_df": 2,
+        "C": 10.0,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 27,
+          "accuracy": 0.8714285714285714,
+          "macro_precision": 0.8753787878787879,
+          "macro_recall": 0.871142798821917,
+          "macro_f1": 0.8715543728819517,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 35,
+          "accuracy": 0.8333333333333334,
+          "macro_precision": 0.8328366333265294,
+          "macro_recall": 0.8339943039881802,
+          "macro_f1": 0.8333262872984287,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 23,
+          "accuracy": 0.8904761904761904,
+          "macro_precision": 0.8908551640543854,
+          "macro_recall": 0.8911142234671647,
+          "macro_f1": 0.8907775889077758,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 19,
+          "accuracy": 0.9095238095238095,
+          "macro_precision": 0.910841097837622,
+          "macro_recall": 0.9106454031213794,
+          "macro_f1": 0.9104825522735971,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.8765352003404383,
+      "std_macro_f1": 0.032899276303184975,
+      "duration_seconds": 0.06794491699838545
+    },
+    {
+      "trial_id": "svc_w2_min1_C0.1",
+      "configuration": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 1,
+        "C": 0.1,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 26,
+          "accuracy": 0.8761904761904762,
+          "macro_precision": 0.8827193960021283,
+          "macro_recall": 0.8755674141467161,
+          "macro_f1": 0.8750889751291518,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 33,
+          "accuracy": 0.8428571428571429,
+          "macro_precision": 0.8488312406222853,
+          "macro_recall": 0.8432498371873756,
+          "macro_f1": 0.8442903128487366,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 24,
+          "accuracy": 0.8857142857142857,
+          "macro_precision": 0.8893130970336852,
+          "macro_recall": 0.8862122626828509,
+          "macro_f1": 0.8867271485708712,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 19,
+          "accuracy": 0.9095238095238095,
+          "macro_precision": 0.9123617123617124,
+          "macro_recall": 0.9092229654077947,
+          "macro_f1": 0.9102808302808302,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.8790968167073975,
+      "std_macro_f1": 0.027436108639735265,
+      "duration_seconds": 0.08453166700201109
+    },
+    {
+      "trial_id": "svc_w2_min1_C1",
+      "configuration": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 1,
+        "C": 1.0,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 20,
+          "accuracy": 0.9047619047619048,
+          "macro_precision": 0.9070849161126939,
+          "macro_recall": 0.9042097998619738,
+          "macro_f1": 0.9034433097669546,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 31,
+          "accuracy": 0.8523809523809524,
+          "macro_precision": 0.8540010598834128,
+          "macro_recall": 0.8528407157923384,
+          "macro_f1": 0.8532312918966308,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 23,
+          "accuracy": 0.8904761904761904,
+          "macro_precision": 0.8936216354126802,
+          "macro_recall": 0.8908418923124805,
+          "macro_f1": 0.891358024691358,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 17,
+          "accuracy": 0.919047619047619,
+          "macro_precision": 0.9226448592257416,
+          "macro_recall": 0.9191732141640135,
+          "macro_f1": 0.9203483457873376,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.8920952430355703,
+      "std_macro_f1": 0.028507113864547275,
+      "duration_seconds": 0.08990258400444873
+    },
+    {
+      "trial_id": "svc_w2_min1_C10",
+      "configuration": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 1,
+        "C": 10.0,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 20,
+          "accuracy": 0.9047619047619048,
+          "macro_precision": 0.9068813131313131,
+          "macro_recall": 0.9043458820556188,
+          "macro_f1": 0.9037808260634526,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 32,
+          "accuracy": 0.8476190476190476,
+          "macro_precision": 0.8482286634460549,
+          "macro_recall": 0.8481458801115874,
+          "macro_f1": 0.8481601462521074,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 23,
+          "accuracy": 0.8904761904761904,
+          "macro_precision": 0.8926420528934275,
+          "macro_recall": 0.8909741674447557,
+          "macro_f1": 0.891442293875384,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 16,
+          "accuracy": 0.9238095238095239,
+          "macro_precision": 0.9268451204592508,
+          "macro_recall": 0.9239351189259185,
+          "macro_f1": 0.924991182626418,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.8920936122043405,
+      "std_macro_f1": 0.03240069316956982,
+      "duration_seconds": 0.10245683300308883
+    },
+    {
+      "trial_id": "svc_w2_min2_C0.1",
+      "configuration": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "C": 0.1,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 23,
+          "accuracy": 0.8904761904761904,
+          "macro_precision": 0.8924429479985035,
+          "macro_recall": 0.8899911546574132,
+          "macro_f1": 0.8889538661468487,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 32,
+          "accuracy": 0.8476190476190476,
+          "macro_precision": 0.8523698523698524,
+          "macro_recall": 0.8479427288367889,
+          "macro_f1": 0.8491753300872921,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 30,
+          "accuracy": 0.8571428571428571,
+          "macro_precision": 0.8586147692908009,
+          "macro_recall": 0.8577575474634299,
+          "macro_f1": 0.8579378223308788,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 19,
+          "accuracy": 0.9095238095238095,
+          "macro_precision": 0.9128542803814543,
+          "macro_recall": 0.9098450993564468,
+          "macro_f1": 0.9109544120428849,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.8767553576519761,
+      "std_macro_f1": 0.028478860503663005,
+      "duration_seconds": 0.08240916699287482
+    },
+    {
+      "trial_id": "svc_w2_min2_C1",
+      "configuration": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "C": 1.0,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 19,
+          "accuracy": 0.9095238095238095,
+          "macro_precision": 0.9119778093658691,
+          "macro_recall": 0.9091767999300148,
+          "macro_f1": 0.9086011190813027,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 34,
+          "accuracy": 0.8380952380952381,
+          "macro_precision": 0.8408184567359283,
+          "macro_recall": 0.8385530574752865,
+          "macro_f1": 0.8393641951519539,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 26,
+          "accuracy": 0.8761904761904762,
+          "macro_precision": 0.8777978511723448,
+          "macro_recall": 0.8765406162464986,
+          "macro_f1": 0.8770726947312837,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 17,
+          "accuracy": 0.919047619047619,
+          "macro_precision": 0.9216774256651018,
+          "macro_recall": 0.9193689088802564,
+          "macro_f1": 0.9202848292502345,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.8863307095536936,
+      "std_macro_f1": 0.036241862067666206,
+      "duration_seconds": 0.08616287499899045
+    },
+    {
+      "trial_id": "svc_w2_min2_C10",
+      "configuration": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "C": 10.0,
+        "max_df": 0.95,
+        "sublinear_tf": true,
+        "max_features": 25000,
+        "max_iter": 20000
+      },
+      "fold_metrics": [
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 22,
+          "accuracy": 0.8952380952380953,
+          "macro_precision": 0.8987594274769727,
+          "macro_recall": 0.8948220725318091,
+          "macro_f1": 0.894012015580643,
+          "fold": 1
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 33,
+          "accuracy": 0.8428571428571429,
+          "macro_precision": 0.8441971383147854,
+          "macro_recall": 0.8432478931560375,
+          "macro_f1": 0.8435341939735728,
+          "fold": 2
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 26,
+          "accuracy": 0.8761904761904762,
+          "macro_precision": 0.8776607961756163,
+          "macro_recall": 0.8768129474011827,
+          "macro_f1": 0.8771507053197194,
+          "fold": 3
+        },
+        {
+          "n": 210,
+          "groups": 42,
+          "errors": 17,
+          "accuracy": 0.919047619047619,
+          "macro_precision": 0.9215816855404956,
+          "macro_recall": 0.919582128496461,
+          "macro_f1": 0.9203707198975414,
+          "fold": 4
+        }
+      ],
+      "mean_macro_f1": 0.8837669086928691,
+      "std_macro_f1": 0.03218305294513644,
+      "duration_seconds": 0.11579379199247342
+    }
+  ],
+  "validation_comparison": {
+    "Original baseline (fixed)": {
+      "n": 180,
+      "groups": 36,
+      "errors": 28,
+      "accuracy": 0.8444444444444444,
+      "macro_precision": 0.8491782939936906,
+      "macro_recall": 0.8454339168287487,
+      "macro_f1": 0.8459167515643214
+    },
+    "Qwen zero-shot (fixed)": {
+      "n": 180,
+      "groups": 36,
+      "errors": 25,
+      "accuracy": 0.8611111111111112,
+      "macro_precision": 0.883552271483306,
+      "macro_recall": 0.8594131085795436,
+      "macro_f1": 0.8584488091795115
+    },
+    "Qwen few-shot (fixed)": {
+      "n": 180,
+      "groups": 36,
+      "errors": 15,
+      "accuracy": 0.9166666666666666,
+      "macro_precision": 0.9176214187103479,
+      "macro_recall": 0.9162807570004013,
+      "macro_f1": 0.9164633448677867
+    },
+    "LogReg CV-selected (step 46, exploratory)": {
+      "n": 180,
+      "groups": 36,
+      "errors": 24,
+      "accuracy": 0.8666666666666667,
+      "macro_precision": 0.8672007656447779,
+      "macro_recall": 0.8672918403260165,
+      "macro_f1": 0.8672082924779381
+    },
+    "LinearSVC CV-selected (exploratory)": {
+      "n": 180,
+      "groups": 36,
+      "errors": 20,
+      "accuracy": 0.8888888888888888,
+      "macro_precision": 0.8884667600607371,
+      "macro_recall": 0.8897023864653762,
+      "macro_f1": 0.8885464817668206
+    }
+  },
+  "previous_lr_cv_best_trial_id": "w1_min1_C10",
+  "previous_lr_cv_best_macro_f1": 0.895542363108082,
+  "no_existing_models_or_data_changed": true
+}
