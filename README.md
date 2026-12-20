@@ -31,7 +31,9 @@ Apple, Samsung, Xiaomi, Huawei.
 
 | Путь | Содержимое |
 |---|---|
-| `app/api/` | REST API на FastAPI: `main.py` (эндпоинты), `schemas.py` (Pydantic-схемы), `model_service.py` (загрузка моделей) |
+| `app/api/` | REST API на FastAPI: `main.py` (эндпоинты), `schemas.py` (Pydantic-схемы), `model_service.py` (загрузка моделей), `request_log.py` (журнал запросов) |
+| `docker/`, `docker-compose.yml` | Образы API и UI, запуск системы одной командой |
+| `.github/workflows/ci.yml` | CI: тесты и сборка Docker-образов |
 | `app/ui/streamlit_app.py` | Веб-интерфейс Streamlit, обращается к API по HTTP |
 | `app/ml/qwen_model.py` | Классификатор Qwen (zero-shot / few-shot) |
 | `models/baseline_tfidf_lr.joblib` | Сохранённый baseline (TF-IDF + Logistic Regression) |
@@ -91,6 +93,8 @@ python -m streamlit run app/ui/streamlit_app.py
 | `API_TIMEOUT` | `120` | Таймаут запроса из Streamlit, секунд |
 | `QWEN_PRELOAD` | не задана | `1` — загрузить Qwen при старте API |
 | `LOG_LEVEL` | `INFO` | Уровень логов сервиса |
+| `REQUEST_LOG_PATH` | `logs/requests.jsonl` | Журнал запросов JSONL; пустое значение отключает файл |
+| `REQUEST_LOG_TEXT` | не задана | `1` — писать в журнал полный текст сообщения |
 
 ## REST API
 
@@ -156,6 +160,44 @@ curl -X POST http://127.0.0.1:8000/predict \
 | `500` «Модель qwen недоступна» | Нет интернета для скачивания весов или не хватает памяти — см. лог сервера |
 | `InconsistentVersionWarning` при загрузке baseline | Установлена другая версия scikit-learn — поставьте версию из `requirements.txt` |
 
+## Запуск в Docker
+
+Нужен Docker с Compose v2 (Docker Desktop на Windows/macOS). Из корня репозитория:
+
+```bash
+docker compose up --build
+```
+
+| Сервис | Адрес | Образ |
+|---|---|---|
+| `api` | http://localhost:8000/docs | `docker/api.Dockerfile`: Python 3.12, torch CPU, FastAPI, baseline, Qwen |
+| `ui` | http://localhost:8501 | `docker/ui.Dockerfile`: только Streamlit и HTTP-клиент |
+
+- `ui` стартует после того, как `api` прошёл healthcheck (`/health`).
+- Веса Qwen скачиваются при первом запросе к ней в том `hf-cache` и сохраняются между перезапусками.
+  `QWEN_PRELOAD=1 docker compose up` — загрузить Qwen при старте.
+- В контейнере Qwen работает на CPU (MPS Apple Silicon в Docker недоступен): ответ медленнее, чем при
+  локальном запуске на Mac. Контейнеру нужно не меньше ~6 ГБ памяти (настройки Docker Desktop).
+- Журнал запросов пишется в `./logs/requests.jsonl` на хосте. На Linux, если каталог создаёт root,
+  выполните `mkdir -p logs && chmod 777 logs` перед запуском.
+- Остановка: `docker compose down` (кеш весов сохраняется; `docker compose down -v` удалит и его).
+
+## Журнал запросов
+
+API пишет события в формате JSON Lines (`logs/requests.jsonl`, переменная `REQUEST_LOG_PATH`;
+пустое значение отключает файл):
+
+```json
+{"ts": "2026-12-20T20:10:06.042+00:00", "event": "prediction", "request_id": "6f1588a29292", "brand": "Xiaomi", "model": "baseline", "mode": null, "sentiment": "negative", "confidence": 0.5479046571409611, "inference_ms": 9.48, "text_length": 55, "text_sha256": "4e92d6a6d8f948fc"}
+{"ts": "2026-12-20T20:10:06.043+00:00", "event": "http_request", "request_id": "6f1588a29292", "method": "POST", "path": "/predict", "status": 200, "duration_ms": 13.31}
+```
+
+- `http_request` — каждый запрос (включая отклонённые с `422`): код ответа и полное время обработки.
+- `prediction` — каждое успешное предсказание: модель, режим, метка, уверенность, время инференса.
+- Записи связаны `request_id`; он же возвращается в заголовке ответа `X-Request-ID`, время — в `X-Process-Time-Ms`.
+- Текст сообщения по умолчанию не сохраняется (только длина и хеш); `REQUEST_LOG_TEXT=1` включает запись текста.
+- Анализ: `pandas.read_json("logs/requests.jsonl", lines=True)`.
+
 ## Тесты
 
 Быстрые тесты (API проверяется с подменённым ML-сервисом, веса Qwen не скачиваются):
@@ -170,6 +212,10 @@ python -m unittest discover -s tests -v
 python scripts/smoke_api.py              # baseline + Qwen zero-shot/few-shot + невалидные запросы
 python scripts/smoke_api.py --skip-qwen  # без Qwen
 ```
+
+CI (GitHub Actions, `.github/workflows/ci.yml`) на каждый Pull Request и push в `main`: устанавливает зависимости,
+запускает тесты, собирает оба Docker-образа, поднимает `docker compose` и проверяет `/health`, `/predict`
+и запись журнала.
 
 ### Консольный запуск классификатора Qwen (без API)
 
