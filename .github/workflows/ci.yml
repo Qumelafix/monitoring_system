@@ -34,11 +34,8 @@ jobs:
       - name: Start stack and check health
         run: |
           mkdir -p logs && chmod 777 logs   # контейнер пишет журнал от uid 1000
-          docker compose up -d
-          for i in $(seq 1 30); do
-            curl -fs http://localhost:8000/health && break
-            sleep 5
-          done
+          # --wait: ждать, пока healthcheck обоих сервисов (api, ui) станет healthy
+          docker compose up -d --wait --wait-timeout 180
           curl -fs http://localhost:8000/health
           curl -fs http://localhost:8501/_stcore/health
           curl -fs -X POST http://localhost:8000/predict \
