@@ -1,0 +1,112 @@
+{
+  "step": "48",
+  "executor": "ML-инженер",
+  "kind": "retrospective_synthesis_of_frozen_results",
+  "new_training_or_inference": false,
+  "test_recomputed": false,
+  "train_groups": 168,
+  "validation_groups": 36,
+  "test_groups": 36,
+  "train_sha256": "83e91d19b6c94aa306f77d9a93e5456dd86410fe848dfea31d92eb533a9902ff",
+  "validation_sha256": "04baea2a69d306df7af0601ab38e8620a183dee542813abb67da472bebe3bb59",
+  "logreg_cv_best": {
+    "trial_id": "w1_min1_C10",
+    "macro_f1": 0.895542363108082
+  },
+  "linear_svc_cv_best": {
+    "trial_id": "svc_w1_min1_C10",
+    "macro_f1": 0.9001513273717712
+  },
+  "validation_comparison": {
+    "Original baseline (fixed)": {
+      "n": 180,
+      "groups": 36,
+      "errors": 28,
+      "accuracy": 0.8444444444444444,
+      "macro_precision": 0.8491782939936906,
+      "macro_recall": 0.8454339168287487,
+      "macro_f1": 0.8459167515643214
+    },
+    "Qwen zero-shot (fixed)": {
+      "n": 180,
+      "groups": 36,
+      "errors": 25,
+      "accuracy": 0.8611111111111112,
+      "macro_precision": 0.883552271483306,
+      "macro_recall": 0.8594131085795436,
+      "macro_f1": 0.8584488091795115
+    },
+    "Qwen few-shot (fixed)": {
+      "n": 180,
+      "groups": 36,
+      "errors": 15,
+      "accuracy": 0.9166666666666666,
+      "macro_precision": 0.9176214187103479,
+      "macro_recall": 0.9162807570004013,
+      "macro_f1": 0.9164633448677867
+    },
+    "LogReg CV-selected (step 46, exploratory)": {
+      "n": 180,
+      "groups": 36,
+      "errors": 24,
+      "accuracy": 0.8666666666666667,
+      "macro_precision": 0.8672007656447779,
+      "macro_recall": 0.8672918403260165,
+      "macro_f1": 0.8672082924779381
+    },
+    "LinearSVC CV-selected (exploratory)": {
+      "n": 180,
+      "groups": 36,
+      "errors": 20,
+      "accuracy": 0.8888888888888888,
+      "macro_precision": 0.8884667600607371,
+      "macro_recall": 0.8897023864653762,
+      "macro_f1": 0.8885464817668206
+    }
+  },
+  "original_final_test_comparison": {
+    "baseline": {
+      "accuracy": 0.922222,
+      "macro_precision": 0.922914,
+      "macro_recall": 0.922914,
+      "macro_f1": 0.922914
+    },
+    "qwen_few_shot": {
+      "accuracy": 0.888889,
+      "macro_precision": 0.893006,
+      "macro_recall": 0.889915,
+      "macro_f1": 0.889556
+    }
+  },
+  "validation_qwen_minus_baseline_macro_f1": 0.07054659330346524,
+  "final_test_qwen_minus_baseline_macro_f1": -0.033358,
+  "noise_macro_f1": {
+    "clean": {
+      "Baseline": 0.916503,
+      "Qwen Few-shot": 1.0
+    },
+    "typos": {
+      "Baseline": 0.872059,
+      "Qwen Few-shot": 1.0
+    },
+    "noise": {
+      "Baseline": 0.916503,
+      "Qwen Few-shot": 1.0
+    },
+    "unusual": {
+      "Baseline": 0.708333,
+      "Qwen Few-shot": 0.95817
+    }
+  },
+  "source_json_sha256": {
+    "lr_study": "431e985869cce844baefc887a3d0c86cb03205e739db921e0c6724e350033573",
+    "svc_study": "ba3e1c6f41c36f7c0b35f6e09243689d11e97ea0b7397c5d6c12d4f94cca91e9",
+    "baseline_val": "29114106aaefaef31c9a147063f9a6e429454e9bc04fcf7f00cda9f707812053",
+    "qwen_zero_val": "975334d8a48edcde8ceff06ab2823f135d2bdf365b3dc527af1154f83b50977b",
+    "qwen_few_val": "c42c44d9c00c847e87bc366ae9d14556f7fb02633c8c80022ba428be6dc6ebc7",
+    "baseline_test": "d76f6f5630f94517e2adb0ca40f6eab97147440491a8d0b1e474864557df7408",
+    "qwen_few_test": "043e520586565ccd37032046ff912ae34a0a5dd4c1cea680490afc214088fbd0",
+    "robustness": "97be2d4dde50775545408d15cf97fdfe5b5410e9b5801b45fe441434899344ec"
+  },
+  "conclusion": "Qwen primary per course assignment; baseline highest on original held-out test"
+}
