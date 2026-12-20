@@ -52,7 +52,7 @@ label = str(baseline.predict(["Очень доволен покупкой сма
 
 ## Предлагаемый интерфейс REST API
 
-Это **рекомендация** для инженера интеграции, а не утверждение, что endpoint уже реализован.
+Реализовано в `app/api/main.py` (PR #14); подробности, коды ответов и примеры — в README.
 
 `POST /predict`
 
@@ -74,10 +74,13 @@ label = str(baseline.predict(["Очень доволен покупкой сма
   "brand": "Huawei",
   "sentiment": "positive",
   "model": "qwen",
-  "mode": "few-shot"
+  "mode": "few-shot",
+  "confidence": null
 }
 ```
 
+- `confidence` (согласовано с ML-инженером 20.12.2026): для `baseline` — вероятность предсказанного класса
+  (`predict_proba` LogisticRegression), для `qwen` всегда `null` — уверенность LLM не рассчитывается и не калибрована.
 - `model`: `qwen` или `baseline`.
 - `mode`: только для Qwen (`zero-shot` или `few-shot`); для baseline можно не требовать.
 - `text`: непустая строка.
