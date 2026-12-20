@@ -1,0 +1,1863 @@
+{
+  "method": "Post-hoc descriptive subgroup evaluation of frozen predictions; no retraining or new inference",
+  "generated_utc": "2026-12-20T10:57:54.158028+00:00",
+  "length_definition": "len(text.strip()), characters including spaces",
+  "length_buckets": [
+    "short_<=80",
+    "medium_81-120",
+    "long_>120"
+  ],
+  "macro_policy": "Macro over labels actually present as ground truth within subgroup; missing classes listed; zero_division=0",
+  "datasets": {
+    "val": {
+      "total": 180,
+      "overall": {
+        "baseline": {
+          "n": 180,
+          "groups": 36,
+          "support": {
+            "positive": 61,
+            "negative": 60,
+            "neutral": 59
+          },
+          "labels_present": [
+            "negative",
+            "neutral",
+            "positive"
+          ],
+          "missing_true_labels": [],
+          "correct": 152,
+          "errors": 28,
+          "groups_with_error": 17,
+          "accuracy": 0.844444,
+          "macro_precision": 0.849178,
+          "macro_recall": 0.845434,
+          "macro_f1": 0.845917
+        },
+        "Qwen zero-shot": {
+          "n": 180,
+          "groups": 36,
+          "support": {
+            "positive": 61,
+            "negative": 60,
+            "neutral": 59
+          },
+          "labels_present": [
+            "negative",
+            "neutral",
+            "positive"
+          ],
+          "missing_true_labels": [],
+          "correct": 155,
+          "errors": 25,
+          "groups_with_error": 10,
+          "accuracy": 0.861111,
+          "macro_precision": 0.883552,
+          "macro_recall": 0.859413,
+          "macro_f1": 0.858449
+        },
+        "Qwen few-shot": {
+          "n": 180,
+          "groups": 36,
+          "support": {
+            "positive": 61,
+            "negative": 60,
+            "neutral": 59
+          },
+          "labels_present": [
+            "negative",
+            "neutral",
+            "positive"
+          ],
+          "missing_true_labels": [],
+          "correct": 165,
+          "errors": 15,
+          "groups_with_error": 9,
+          "accuracy": 0.916667,
+          "macro_precision": 0.917621,
+          "macro_recall": 0.916281,
+          "macro_f1": 0.916463
+        }
+      },
+      "subgroups": {
+        "brand": {
+          "Apple": {
+            "baseline": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 16,
+                "negative": 15,
+                "neutral": 14
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 39,
+              "errors": 6,
+              "groups_with_error": 5,
+              "accuracy": 0.866667,
+              "macro_precision": 0.892857,
+              "macro_recall": 0.872024,
+              "macro_f1": 0.866843
+            },
+            "Qwen zero-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 16,
+                "negative": 15,
+                "neutral": 14
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 38,
+              "errors": 7,
+              "groups_with_error": 3,
+              "accuracy": 0.844444,
+              "macro_precision": 0.867725,
+              "macro_recall": 0.83631,
+              "macro_f1": 0.835488
+            },
+            "Qwen few-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 16,
+                "negative": 15,
+                "neutral": 14
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 39,
+              "errors": 6,
+              "groups_with_error": 3,
+              "accuracy": 0.866667,
+              "macro_precision": 0.864788,
+              "macro_recall": 0.863095,
+              "macro_f1": 0.861819
+            }
+          },
+          "Samsung": {
+            "baseline": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 15,
+                "neutral": 15,
+                "negative": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 38,
+              "errors": 7,
+              "groups_with_error": 4,
+              "accuracy": 0.844444,
+              "macro_precision": 0.844444,
+              "macro_recall": 0.844444,
+              "macro_f1": 0.844444
+            },
+            "Qwen zero-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 15,
+                "neutral": 15,
+                "negative": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 43,
+              "errors": 2,
+              "groups_with_error": 2,
+              "accuracy": 0.955556,
+              "macro_precision": 0.960784,
+              "macro_recall": 0.955556,
+              "macro_f1": 0.956178
+            },
+            "Qwen few-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 15,
+                "neutral": 15,
+                "negative": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 40,
+              "errors": 5,
+              "groups_with_error": 4,
+              "accuracy": 0.888889,
+              "macro_precision": 0.890079,
+              "macro_recall": 0.888889,
+              "macro_f1": 0.888815
+            }
+          },
+          "Xiaomi": {
+            "baseline": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 15,
+                "negative": 15,
+                "neutral": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 38,
+              "errors": 7,
+              "groups_with_error": 4,
+              "accuracy": 0.844444,
+              "macro_precision": 0.856725,
+              "macro_recall": 0.844444,
+              "macro_f1": 0.843262
+            },
+            "Qwen zero-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 15,
+                "negative": 15,
+                "neutral": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 38,
+              "errors": 7,
+              "groups_with_error": 2,
+              "accuracy": 0.844444,
+              "macro_precision": 0.877451,
+              "macro_recall": 0.844444,
+              "macro_f1": 0.830098
+            },
+            "Qwen few-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 15,
+                "negative": 15,
+                "neutral": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 44,
+              "errors": 1,
+              "groups_with_error": 1,
+              "accuracy": 0.977778,
+              "macro_precision": 0.979167,
+              "macro_recall": 0.977778,
+              "macro_f1": 0.977753
+            }
+          },
+          "Huawei": {
+            "baseline": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "neutral": 15,
+                "positive": 15,
+                "negative": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 37,
+              "errors": 8,
+              "groups_with_error": 4,
+              "accuracy": 0.822222,
+              "macro_precision": 0.830484,
+              "macro_recall": 0.822222,
+              "macro_f1": 0.822561
+            },
+            "Qwen zero-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "neutral": 15,
+                "positive": 15,
+                "negative": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 36,
+              "errors": 9,
+              "groups_with_error": 3,
+              "accuracy": 0.8,
+              "macro_precision": 0.835859,
+              "macro_recall": 0.8,
+              "macro_f1": 0.798285
+            },
+            "Qwen few-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "neutral": 15,
+                "positive": 15,
+                "negative": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 42,
+              "errors": 3,
+              "groups_with_error": 1,
+              "accuracy": 0.933333,
+              "macro_precision": 0.939951,
+              "macro_recall": 0.933333,
+              "macro_f1": 0.931377
+            }
+          }
+        },
+        "length": {
+          "short_<=80": {
+            "baseline": {
+              "n": 20,
+              "groups": 14,
+              "support": {
+                "positive": 4,
+                "negative": 2,
+                "neutral": 14
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 17,
+              "errors": 3,
+              "groups_with_error": 3,
+              "accuracy": 0.85,
+              "macro_precision": 0.8,
+              "macro_recall": 0.809524,
+              "macro_f1": 0.733686
+            },
+            "Qwen zero-shot": {
+              "n": 20,
+              "groups": 14,
+              "support": {
+                "positive": 4,
+                "negative": 2,
+                "neutral": 14
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 15,
+              "errors": 5,
+              "groups_with_error": 4,
+              "accuracy": 0.75,
+              "macro_precision": 0.688889,
+              "macro_recall": 0.880952,
+              "macro_f1": 0.718012
+            },
+            "Qwen few-shot": {
+              "n": 20,
+              "groups": 14,
+              "support": {
+                "positive": 4,
+                "negative": 2,
+                "neutral": 14
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 18,
+              "errors": 2,
+              "groups_with_error": 2,
+              "accuracy": 0.9,
+              "macro_precision": 0.833333,
+              "macro_recall": 0.952381,
+              "macro_f1": 0.863248
+            }
+          },
+          "medium_81-120": {
+            "baseline": {
+              "n": 119,
+              "groups": 36,
+              "support": {
+                "positive": 46,
+                "negative": 36,
+                "neutral": 37
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 98,
+              "errors": 21,
+              "groups_with_error": 13,
+              "accuracy": 0.823529,
+              "macro_precision": 0.829925,
+              "macro_recall": 0.832224,
+              "macro_f1": 0.827303
+            },
+            "Qwen zero-shot": {
+              "n": 119,
+              "groups": 36,
+              "support": {
+                "positive": 46,
+                "negative": 36,
+                "neutral": 37
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 104,
+              "errors": 15,
+              "groups_with_error": 9,
+              "accuracy": 0.87395,
+              "macro_precision": 0.902299,
+              "macro_recall": 0.865626,
+              "macro_f1": 0.874914
+            },
+            "Qwen few-shot": {
+              "n": 119,
+              "groups": 36,
+              "support": {
+                "positive": 46,
+                "negative": 36,
+                "neutral": 37
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 106,
+              "errors": 13,
+              "groups_with_error": 7,
+              "accuracy": 0.890756,
+              "macro_precision": 0.897872,
+              "macro_recall": 0.88692,
+              "macro_f1": 0.890821
+            }
+          },
+          "long_>120": {
+            "baseline": {
+              "n": 41,
+              "groups": 22,
+              "support": {
+                "positive": 11,
+                "negative": 22,
+                "neutral": 8
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 37,
+              "errors": 4,
+              "groups_with_error": 3,
+              "accuracy": 0.902439,
+              "macro_precision": 0.911111,
+              "macro_recall": 0.912879,
+              "macro_f1": 0.902105
+            },
+            "Qwen zero-shot": {
+              "n": 41,
+              "groups": 22,
+              "support": {
+                "positive": 11,
+                "negative": 22,
+                "neutral": 8
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 36,
+              "errors": 5,
+              "groups_with_error": 3,
+              "accuracy": 0.878049,
+              "macro_precision": 0.895833,
+              "macro_recall": 0.818182,
+              "macro_f1": 0.819409
+            },
+            "Qwen few-shot": {
+              "n": 41,
+              "groups": 22,
+              "support": {
+                "positive": 11,
+                "negative": 22,
+                "neutral": 8
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 41,
+              "errors": 0,
+              "groups_with_error": 0,
+              "accuracy": 1.0,
+              "macro_precision": 1.0,
+              "macro_recall": 1.0,
+              "macro_f1": 1.0
+            }
+          }
+        },
+        "source": {
+          "Pikabu": {
+            "baseline": {
+              "n": 32,
+              "groups": 22,
+              "support": {
+                "positive": 13,
+                "neutral": 10,
+                "negative": 9
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 25,
+              "errors": 7,
+              "groups_with_error": 5,
+              "accuracy": 0.78125,
+              "macro_precision": 0.795455,
+              "macro_recall": 0.790028,
+              "macro_f1": 0.789123
+            },
+            "Qwen zero-shot": {
+              "n": 32,
+              "groups": 22,
+              "support": {
+                "positive": 13,
+                "neutral": 10,
+                "negative": 9
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 26,
+              "errors": 6,
+              "groups_with_error": 4,
+              "accuracy": 0.8125,
+              "macro_precision": 0.859788,
+              "macro_recall": 0.792593,
+              "macro_f1": 0.806531
+            },
+            "Qwen few-shot": {
+              "n": 32,
+              "groups": 22,
+              "support": {
+                "positive": 13,
+                "neutral": 10,
+                "negative": 9
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 30,
+              "errors": 2,
+              "groups_with_error": 2,
+              "accuracy": 0.9375,
+              "macro_precision": 0.942857,
+              "macro_recall": 0.92963,
+              "macro_f1": 0.934713
+            }
+          },
+          "Telegram": {
+            "baseline": {
+              "n": 50,
+              "groups": 28,
+              "support": {
+                "positive": 17,
+                "negative": 18,
+                "neutral": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 42,
+              "errors": 8,
+              "groups_with_error": 7,
+              "accuracy": 0.84,
+              "macro_precision": 0.845102,
+              "macro_recall": 0.843791,
+              "macro_f1": 0.844008
+            },
+            "Qwen zero-shot": {
+              "n": 50,
+              "groups": 28,
+              "support": {
+                "positive": 17,
+                "negative": 18,
+                "neutral": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 46,
+              "errors": 4,
+              "groups_with_error": 4,
+              "accuracy": 0.92,
+              "macro_precision": 0.936508,
+              "macro_recall": 0.911111,
+              "macro_f1": 0.91363
+            },
+            "Qwen few-shot": {
+              "n": 50,
+              "groups": 28,
+              "support": {
+                "positive": 17,
+                "negative": 18,
+                "neutral": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 45,
+              "errors": 5,
+              "groups_with_error": 5,
+              "accuracy": 0.9,
+              "macro_precision": 0.902412,
+              "macro_recall": 0.897821,
+              "macro_f1": 0.898376
+            }
+          },
+          "VK": {
+            "baseline": {
+              "n": 36,
+              "groups": 26,
+              "support": {
+                "positive": 11,
+                "negative": 14,
+                "neutral": 11
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 28,
+              "errors": 8,
+              "groups_with_error": 8,
+              "accuracy": 0.777778,
+              "macro_precision": 0.805556,
+              "macro_recall": 0.770563,
+              "macro_f1": 0.764919
+            },
+            "Qwen zero-shot": {
+              "n": 36,
+              "groups": 26,
+              "support": {
+                "positive": 11,
+                "negative": 14,
+                "neutral": 11
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 34,
+              "errors": 2,
+              "groups_with_error": 2,
+              "accuracy": 0.944444,
+              "macro_precision": 0.941919,
+              "macro_recall": 0.945887,
+              "macro_f1": 0.942859
+            },
+            "Qwen few-shot": {
+              "n": 36,
+              "groups": 26,
+              "support": {
+                "positive": 11,
+                "negative": 14,
+                "neutral": 11
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 34,
+              "errors": 2,
+              "groups_with_error": 2,
+              "accuracy": 0.944444,
+              "macro_precision": 0.941919,
+              "macro_recall": 0.945887,
+              "macro_f1": 0.942859
+            }
+          },
+          "X": {
+            "baseline": {
+              "n": 36,
+              "groups": 23,
+              "support": {
+                "positive": 10,
+                "negative": 14,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 33,
+              "errors": 3,
+              "groups_with_error": 3,
+              "accuracy": 0.916667,
+              "macro_precision": 0.920635,
+              "macro_recall": 0.920635,
+              "macro_f1": 0.915584
+            },
+            "Qwen zero-shot": {
+              "n": 36,
+              "groups": 23,
+              "support": {
+                "positive": 10,
+                "negative": 14,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 27,
+              "errors": 9,
+              "groups_with_error": 7,
+              "accuracy": 0.75,
+              "macro_precision": 0.818301,
+              "macro_recall": 0.753968,
+              "macro_f1": 0.712431
+            },
+            "Qwen few-shot": {
+              "n": 36,
+              "groups": 23,
+              "support": {
+                "positive": 10,
+                "negative": 14,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 31,
+              "errors": 5,
+              "groups_with_error": 4,
+              "accuracy": 0.861111,
+              "macro_precision": 0.880952,
+              "macro_recall": 0.865079,
+              "macro_f1": 0.853968
+            }
+          },
+          "YouTube": {
+            "baseline": {
+              "n": 26,
+              "groups": 19,
+              "support": {
+                "positive": 10,
+                "neutral": 11,
+                "negative": 5
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 24,
+              "errors": 2,
+              "groups_with_error": 2,
+              "accuracy": 0.923077,
+              "macro_precision": 0.9,
+              "macro_recall": 0.9,
+              "macro_f1": 0.9
+            },
+            "Qwen zero-shot": {
+              "n": 26,
+              "groups": 19,
+              "support": {
+                "positive": 10,
+                "neutral": 11,
+                "negative": 5
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 22,
+              "errors": 4,
+              "groups_with_error": 4,
+              "accuracy": 0.846154,
+              "macro_precision": 0.85641,
+              "macro_recall": 0.842424,
+              "macro_f1": 0.837223
+            },
+            "Qwen few-shot": {
+              "n": 26,
+              "groups": 19,
+              "support": {
+                "positive": 10,
+                "neutral": 11,
+                "negative": 5
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 25,
+              "errors": 1,
+              "groups_with_error": 1,
+              "accuracy": 0.961538,
+              "macro_precision": 0.969697,
+              "macro_recall": 0.933333,
+              "macro_f1": 0.94709
+            }
+          }
+        },
+        "review_method": {
+          "human_reviewed_seed": {
+            "baseline": {
+              "n": 36,
+              "groups": 36,
+              "support": {
+                "positive": 12,
+                "negative": 12,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 26,
+              "errors": 10,
+              "groups_with_error": 10,
+              "accuracy": 0.722222,
+              "macro_precision": 0.733288,
+              "macro_recall": 0.722222,
+              "macro_f1": 0.709724
+            },
+            "Qwen zero-shot": {
+              "n": 36,
+              "groups": 36,
+              "support": {
+                "positive": 12,
+                "negative": 12,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 28,
+              "errors": 8,
+              "groups_with_error": 8,
+              "accuracy": 0.777778,
+              "macro_precision": 0.810383,
+              "macro_recall": 0.777778,
+              "macro_f1": 0.776062
+            },
+            "Qwen few-shot": {
+              "n": 36,
+              "groups": 36,
+              "support": {
+                "positive": 12,
+                "negative": 12,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 32,
+              "errors": 4,
+              "groups_with_error": 4,
+              "accuracy": 0.888889,
+              "macro_precision": 0.896825,
+              "macro_recall": 0.888889,
+              "macro_f1": 0.8885
+            }
+          },
+          "human_reviewed_variant": {
+            "baseline": {
+              "n": 56,
+              "groups": 27,
+              "support": {
+                "positive": 12,
+                "neutral": 23,
+                "negative": 21
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 46,
+              "errors": 10,
+              "groups_with_error": 6,
+              "accuracy": 0.821429,
+              "macro_precision": 0.790635,
+              "macro_recall": 0.795031,
+              "macro_f1": 0.792337
+            },
+            "Qwen zero-shot": {
+              "n": 56,
+              "groups": 27,
+              "support": {
+                "positive": 12,
+                "neutral": 23,
+                "negative": 21
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 47,
+              "errors": 9,
+              "groups_with_error": 6,
+              "accuracy": 0.839286,
+              "macro_precision": 0.841131,
+              "macro_recall": 0.865424,
+              "macro_f1": 0.834487
+            },
+            "Qwen few-shot": {
+              "n": 56,
+              "groups": 27,
+              "support": {
+                "positive": 12,
+                "neutral": 23,
+                "negative": 21
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 52,
+              "errors": 4,
+              "groups_with_error": 3,
+              "accuracy": 0.928571,
+              "macro_precision": 0.933761,
+              "macro_recall": 0.924603,
+              "macro_f1": 0.926173
+            }
+          },
+          "automatic_screening_only": {
+            "baseline": {
+              "n": 88,
+              "groups": 31,
+              "support": {
+                "positive": 37,
+                "negative": 27,
+                "neutral": 24
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 80,
+              "errors": 8,
+              "groups_with_error": 8,
+              "accuracy": 0.909091,
+              "macro_precision": 0.918459,
+              "macro_recall": 0.909952,
+              "macro_f1": 0.911332
+            },
+            "Qwen zero-shot": {
+              "n": 88,
+              "groups": 31,
+              "support": {
+                "positive": 37,
+                "negative": 27,
+                "neutral": 24
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 80,
+              "errors": 8,
+              "groups_with_error": 6,
+              "accuracy": 0.909091,
+              "macro_precision": 0.935065,
+              "macro_recall": 0.888889,
+              "macro_f1": 0.898466
+            },
+            "Qwen few-shot": {
+              "n": 88,
+              "groups": 31,
+              "support": {
+                "positive": 37,
+                "negative": 27,
+                "neutral": 24
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 81,
+              "errors": 7,
+              "groups_with_error": 5,
+              "accuracy": 0.920455,
+              "macro_precision": 0.934146,
+              "macro_recall": 0.902778,
+              "macro_f1": 0.908452
+            }
+          }
+        }
+      }
+    },
+    "test": {
+      "total": 180,
+      "overall": {
+        "baseline": {
+          "n": 180,
+          "groups": 36,
+          "support": {
+            "positive": 62,
+            "negative": 60,
+            "neutral": 58
+          },
+          "labels_present": [
+            "negative",
+            "neutral",
+            "positive"
+          ],
+          "missing_true_labels": [],
+          "correct": 166,
+          "errors": 14,
+          "groups_with_error": 12,
+          "accuracy": 0.922222,
+          "macro_precision": 0.922914,
+          "macro_recall": 0.922914,
+          "macro_f1": 0.922914
+        },
+        "Qwen few-shot": {
+          "n": 180,
+          "groups": 36,
+          "support": {
+            "positive": 62,
+            "negative": 60,
+            "neutral": 58
+          },
+          "labels_present": [
+            "negative",
+            "neutral",
+            "positive"
+          ],
+          "missing_true_labels": [],
+          "correct": 160,
+          "errors": 20,
+          "groups_with_error": 14,
+          "accuracy": 0.888889,
+          "macro_precision": 0.893006,
+          "macro_recall": 0.889915,
+          "macro_f1": 0.889556
+        }
+      },
+      "subgroups": {
+        "brand": {
+          "Apple": {
+            "baseline": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 16,
+                "negative": 15,
+                "neutral": 14
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 39,
+              "errors": 6,
+              "groups_with_error": 4,
+              "accuracy": 0.866667,
+              "macro_precision": 0.878307,
+              "macro_recall": 0.867857,
+              "macro_f1": 0.87136
+            },
+            "Qwen few-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 16,
+                "negative": 15,
+                "neutral": 14
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 38,
+              "errors": 7,
+              "groups_with_error": 5,
+              "accuracy": 0.844444,
+              "macro_precision": 0.852666,
+              "macro_recall": 0.844048,
+              "macro_f1": 0.845938
+            }
+          },
+          "Samsung": {
+            "baseline": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 16,
+                "neutral": 14,
+                "negative": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 45,
+              "errors": 0,
+              "groups_with_error": 0,
+              "accuracy": 1.0,
+              "macro_precision": 1.0,
+              "macro_recall": 1.0,
+              "macro_f1": 1.0
+            },
+            "Qwen few-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 16,
+                "neutral": 14,
+                "negative": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 44,
+              "errors": 1,
+              "groups_with_error": 1,
+              "accuracy": 0.977778,
+              "macro_precision": 0.977778,
+              "macro_recall": 0.979167,
+              "macro_f1": 0.977753
+            }
+          },
+          "Xiaomi": {
+            "baseline": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 15,
+                "neutral": 15,
+                "negative": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 39,
+              "errors": 6,
+              "groups_with_error": 6,
+              "accuracy": 0.866667,
+              "macro_precision": 0.868477,
+              "macro_recall": 0.866667,
+              "macro_f1": 0.864881
+            },
+            "Qwen few-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "positive": 15,
+                "neutral": 15,
+                "negative": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 38,
+              "errors": 7,
+              "groups_with_error": 4,
+              "accuracy": 0.844444,
+              "macro_precision": 0.860693,
+              "macro_recall": 0.844444,
+              "macro_f1": 0.844965
+            }
+          },
+          "Huawei": {
+            "baseline": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "negative": 15,
+                "positive": 15,
+                "neutral": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 43,
+              "errors": 2,
+              "groups_with_error": 2,
+              "accuracy": 0.955556,
+              "macro_precision": 0.956944,
+              "macro_recall": 0.955556,
+              "macro_f1": 0.955531
+            },
+            "Qwen few-shot": {
+              "n": 45,
+              "groups": 9,
+              "support": {
+                "negative": 15,
+                "positive": 15,
+                "neutral": 15
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 40,
+              "errors": 5,
+              "groups_with_error": 4,
+              "accuracy": 0.888889,
+              "macro_precision": 0.900285,
+              "macro_recall": 0.888889,
+              "macro_f1": 0.890382
+            }
+          }
+        },
+        "length": {
+          "short_<=80": {
+            "baseline": {
+              "n": 22,
+              "groups": 18,
+              "support": {
+                "positive": 5,
+                "negative": 5,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 21,
+              "errors": 1,
+              "groups_with_error": 1,
+              "accuracy": 0.954545,
+              "macro_precision": 0.944444,
+              "macro_recall": 0.933333,
+              "macro_f1": 0.93266
+            },
+            "Qwen few-shot": {
+              "n": 22,
+              "groups": 18,
+              "support": {
+                "positive": 5,
+                "negative": 5,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 20,
+              "errors": 2,
+              "groups_with_error": 2,
+              "accuracy": 0.909091,
+              "macro_precision": 0.952381,
+              "macro_recall": 0.866667,
+              "macro_f1": 0.900285
+            }
+          },
+          "medium_81-120": {
+            "baseline": {
+              "n": 122,
+              "groups": 36,
+              "support": {
+                "positive": 40,
+                "negative": 44,
+                "neutral": 38
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 112,
+              "errors": 10,
+              "groups_with_error": 8,
+              "accuracy": 0.918033,
+              "macro_precision": 0.918565,
+              "macro_recall": 0.920016,
+              "macro_f1": 0.919197
+            },
+            "Qwen few-shot": {
+              "n": 122,
+              "groups": 36,
+              "support": {
+                "positive": 40,
+                "negative": 44,
+                "neutral": 38
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 105,
+              "errors": 17,
+              "groups_with_error": 12,
+              "accuracy": 0.860656,
+              "macro_precision": 0.863369,
+              "macro_recall": 0.860805,
+              "macro_f1": 0.858937
+            }
+          },
+          "long_>120": {
+            "baseline": {
+              "n": 36,
+              "groups": 17,
+              "support": {
+                "positive": 17,
+                "negative": 11,
+                "neutral": 8
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 33,
+              "errors": 3,
+              "groups_with_error": 3,
+              "accuracy": 0.916667,
+              "macro_precision": 0.927885,
+              "macro_recall": 0.919118,
+              "macro_f1": 0.919697
+            },
+            "Qwen few-shot": {
+              "n": 36,
+              "groups": 17,
+              "support": {
+                "positive": 17,
+                "negative": 11,
+                "neutral": 8
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 35,
+              "errors": 1,
+              "groups_with_error": 1,
+              "accuracy": 0.972222,
+              "macro_precision": 0.981481,
+              "macro_recall": 0.958333,
+              "macro_f1": 0.968254
+            }
+          }
+        },
+        "source": {
+          "Pikabu": {
+            "baseline": {
+              "n": 30,
+              "groups": 22,
+              "support": {
+                "positive": 9,
+                "negative": 9,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 29,
+              "errors": 1,
+              "groups_with_error": 1,
+              "accuracy": 0.966667,
+              "macro_precision": 0.966667,
+              "macro_recall": 0.962963,
+              "macro_f1": 0.962848
+            },
+            "Qwen few-shot": {
+              "n": 30,
+              "groups": 22,
+              "support": {
+                "positive": 9,
+                "negative": 9,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 30,
+              "errors": 0,
+              "groups_with_error": 0,
+              "accuracy": 1.0,
+              "macro_precision": 1.0,
+              "macro_recall": 1.0,
+              "macro_f1": 1.0
+            }
+          },
+          "Telegram": {
+            "baseline": {
+              "n": 42,
+              "groups": 27,
+              "support": {
+                "positive": 14,
+                "negative": 15,
+                "neutral": 13
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 34,
+              "errors": 8,
+              "groups_with_error": 6,
+              "accuracy": 0.809524,
+              "macro_precision": 0.809524,
+              "macro_recall": 0.814042,
+              "macro_f1": 0.811075
+            },
+            "Qwen few-shot": {
+              "n": 42,
+              "groups": 27,
+              "support": {
+                "positive": 14,
+                "negative": 15,
+                "neutral": 13
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 34,
+              "errors": 8,
+              "groups_with_error": 8,
+              "accuracy": 0.809524,
+              "macro_precision": 0.805556,
+              "macro_recall": 0.807448,
+              "macro_f1": 0.803785
+            }
+          },
+          "VK": {
+            "baseline": {
+              "n": 31,
+              "groups": 20,
+              "support": {
+                "positive": 10,
+                "neutral": 13,
+                "negative": 8
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 30,
+              "errors": 1,
+              "groups_with_error": 1,
+              "accuracy": 0.967742,
+              "macro_precision": 0.969697,
+              "macro_recall": 0.974359,
+              "macro_f1": 0.970794
+            },
+            "Qwen few-shot": {
+              "n": 31,
+              "groups": 20,
+              "support": {
+                "positive": 10,
+                "neutral": 13,
+                "negative": 8
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 26,
+              "errors": 5,
+              "groups_with_error": 4,
+              "accuracy": 0.83871,
+              "macro_precision": 0.847619,
+              "macro_recall": 0.832051,
+              "macro_f1": 0.838272
+            }
+          },
+          "X": {
+            "baseline": {
+              "n": 36,
+              "groups": 27,
+              "support": {
+                "positive": 13,
+                "negative": 11,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 34,
+              "errors": 2,
+              "groups_with_error": 2,
+              "accuracy": 0.944444,
+              "macro_precision": 0.944056,
+              "macro_recall": 0.944056,
+              "macro_f1": 0.944056
+            },
+            "Qwen few-shot": {
+              "n": 36,
+              "groups": 27,
+              "support": {
+                "positive": 13,
+                "negative": 11,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 33,
+              "errors": 3,
+              "groups_with_error": 2,
+              "accuracy": 0.916667,
+              "macro_precision": 0.933333,
+              "macro_recall": 0.923077,
+              "macro_f1": 0.919485
+            }
+          },
+          "YouTube": {
+            "baseline": {
+              "n": 41,
+              "groups": 29,
+              "support": {
+                "positive": 16,
+                "negative": 17,
+                "neutral": 8
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 39,
+              "errors": 2,
+              "groups_with_error": 2,
+              "accuracy": 0.95122,
+              "macro_precision": 0.959559,
+              "macro_recall": 0.959559,
+              "macro_f1": 0.959559
+            },
+            "Qwen few-shot": {
+              "n": 41,
+              "groups": 29,
+              "support": {
+                "positive": 16,
+                "negative": 17,
+                "neutral": 8
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 37,
+              "errors": 4,
+              "groups_with_error": 3,
+              "accuracy": 0.902439,
+              "macro_precision": 0.894118,
+              "macro_recall": 0.920343,
+              "macro_f1": 0.900402
+            }
+          }
+        },
+        "review_method": {
+          "human_reviewed_seed": {
+            "baseline": {
+              "n": 36,
+              "groups": 36,
+              "support": {
+                "positive": 12,
+                "negative": 12,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 33,
+              "errors": 3,
+              "groups_with_error": 3,
+              "accuracy": 0.916667,
+              "macro_precision": 0.916278,
+              "macro_recall": 0.916667,
+              "macro_f1": 0.915411
+            },
+            "Qwen few-shot": {
+              "n": 36,
+              "groups": 36,
+              "support": {
+                "positive": 12,
+                "negative": 12,
+                "neutral": 12
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 27,
+              "errors": 9,
+              "groups_with_error": 9,
+              "accuracy": 0.75,
+              "macro_precision": 0.819048,
+              "macro_recall": 0.75,
+              "macro_f1": 0.746241
+            }
+          },
+          "human_reviewed_variant": {
+            "baseline": {
+              "n": 62,
+              "groups": 32,
+              "support": {
+                "positive": 18,
+                "negative": 21,
+                "neutral": 23
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 59,
+              "errors": 3,
+              "groups_with_error": 3,
+              "accuracy": 0.951613,
+              "macro_precision": 0.950089,
+              "macro_recall": 0.94709,
+              "macro_f1": 0.948173
+            },
+            "Qwen few-shot": {
+              "n": 62,
+              "groups": 32,
+              "support": {
+                "positive": 18,
+                "negative": 21,
+                "neutral": 23
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 56,
+              "errors": 6,
+              "groups_with_error": 6,
+              "accuracy": 0.903226,
+              "macro_precision": 0.911402,
+              "macro_recall": 0.896825,
+              "macro_f1": 0.900073
+            }
+          },
+          "automatic_screening_only": {
+            "baseline": {
+              "n": 82,
+              "groups": 34,
+              "support": {
+                "positive": 32,
+                "negative": 27,
+                "neutral": 23
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 74,
+              "errors": 8,
+              "groups_with_error": 8,
+              "accuracy": 0.902439,
+              "macro_precision": 0.907407,
+              "macro_recall": 0.902727,
+              "macro_f1": 0.904843
+            },
+            "Qwen few-shot": {
+              "n": 82,
+              "groups": 34,
+              "support": {
+                "positive": 32,
+                "negative": 27,
+                "neutral": 23
+              },
+              "labels_present": [
+                "negative",
+                "neutral",
+                "positive"
+              ],
+              "missing_true_labels": [],
+              "correct": 77,
+              "errors": 5,
+              "groups_with_error": 5,
+              "accuracy": 0.939024,
+              "macro_precision": 0.9476,
+              "macro_recall": 0.931612,
+              "macro_f1": 0.936147
+            }
+          }
+        }
+      }
+    }
+  }
+}
