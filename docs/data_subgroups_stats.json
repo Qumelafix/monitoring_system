@@ -1,0 +1,246 @@
+{
+  "dataset": "brand_sentiment_final / train_final + val_final + test_final",
+  "analysis_type": "dataset_composition_by_subgroup (без метрик моделей)",
+  "generated_at_utc": "2026-12-20T10:38:46.045563+00:00",
+  "length_buckets_chars": [
+    "<=80",
+    "81..120",
+    ">120"
+  ],
+  "text_length_definition": "len(text.strip()) — число символов, включая пробелы",
+  "overall": {
+    "messages": 1200,
+    "groups": 240,
+    "labels": {
+      "negative": 400,
+      "neutral": 390,
+      "positive": 410
+    },
+    "brands": {
+      "Apple": 300,
+      "Huawei": 300,
+      "Samsung": 300,
+      "Xiaomi": 300
+    },
+    "sources": {
+      "Pikabu": 221,
+      "Telegram": 265,
+      "VK": 238,
+      "X": 249,
+      "YouTube": 227
+    },
+    "review_method": {
+      "automatic_screening_only": 579,
+      "human_reviewed_seed": 240,
+      "human_reviewed_variant": 381
+    },
+    "length_buckets": {
+      "long_>120": 242,
+      "medium_81-120": 817,
+      "short_<=80": 141
+    },
+    "length_chars": {
+      "min": 50,
+      "max": 206,
+      "mean": 104.55
+    }
+  },
+  "by_split": {
+    "train": {
+      "messages": 840,
+      "groups": 168,
+      "labels": {
+        "negative": 280,
+        "neutral": 273,
+        "positive": 287
+      },
+      "brands": {
+        "Apple": 210,
+        "Huawei": 210,
+        "Samsung": 210,
+        "Xiaomi": 210
+      },
+      "sources": {
+        "Pikabu": 159,
+        "Telegram": 173,
+        "VK": 171,
+        "X": 177,
+        "YouTube": 160
+      },
+      "review_method": {
+        "automatic_screening_only": 409,
+        "human_reviewed_seed": 168,
+        "human_reviewed_variant": 263
+      },
+      "length_buckets": {
+        "long_>120": 165,
+        "medium_81-120": 576,
+        "short_<=80": 99
+      },
+      "length_chars": {
+        "min": 50,
+        "max": 168,
+        "mean": 104.21
+      }
+    },
+    "val": {
+      "messages": 180,
+      "groups": 36,
+      "labels": {
+        "negative": 60,
+        "neutral": 59,
+        "positive": 61
+      },
+      "brands": {
+        "Apple": 45,
+        "Huawei": 45,
+        "Samsung": 45,
+        "Xiaomi": 45
+      },
+      "sources": {
+        "Pikabu": 32,
+        "Telegram": 50,
+        "VK": 36,
+        "X": 36,
+        "YouTube": 26
+      },
+      "review_method": {
+        "automatic_screening_only": 88,
+        "human_reviewed_seed": 36,
+        "human_reviewed_variant": 56
+      },
+      "length_buckets": {
+        "long_>120": 41,
+        "medium_81-120": 119,
+        "short_<=80": 20
+      },
+      "length_chars": {
+        "min": 52,
+        "max": 206,
+        "mean": 105.69
+      }
+    },
+    "test": {
+      "messages": 180,
+      "groups": 36,
+      "labels": {
+        "negative": 60,
+        "neutral": 58,
+        "positive": 62
+      },
+      "brands": {
+        "Apple": 45,
+        "Huawei": 45,
+        "Samsung": 45,
+        "Xiaomi": 45
+      },
+      "sources": {
+        "Pikabu": 30,
+        "Telegram": 42,
+        "VK": 31,
+        "X": 36,
+        "YouTube": 41
+      },
+      "review_method": {
+        "automatic_screening_only": 82,
+        "human_reviewed_seed": 36,
+        "human_reviewed_variant": 62
+      },
+      "length_buckets": {
+        "long_>120": 36,
+        "medium_81-120": 122,
+        "short_<=80": 22
+      },
+      "length_chars": {
+        "min": 61,
+        "max": 179,
+        "mean": 105.01
+      }
+    }
+  },
+  "by_brand_and_label": {
+    "Apple": {
+      "negative": 100,
+      "neutral": 96,
+      "positive": 104
+    },
+    "Samsung": {
+      "negative": 100,
+      "neutral": 98,
+      "positive": 102
+    },
+    "Xiaomi": {
+      "negative": 100,
+      "neutral": 96,
+      "positive": 104
+    },
+    "Huawei": {
+      "negative": 100,
+      "neutral": 100,
+      "positive": 100
+    }
+  },
+  "by_review_status_and_label": {
+    "human_reviewed_seed": {
+      "negative": 80,
+      "neutral": 80,
+      "positive": 80
+    },
+    "human_reviewed_variant": {
+      "negative": 123,
+      "neutral": 149,
+      "positive": 109
+    },
+    "automatic_screening_only": {
+      "negative": 197,
+      "neutral": 161,
+      "positive": 221
+    }
+  },
+  "by_length_bucket_and_label": {
+    "short_<=80": {
+      "negative": 20,
+      "neutral": 94,
+      "positive": 27
+    },
+    "medium_81-120": {
+      "negative": 269,
+      "neutral": 248,
+      "positive": 300
+    },
+    "long_>120": {
+      "negative": 111,
+      "neutral": 48,
+      "positive": 83
+    }
+  },
+  "by_source_and_label": {
+    "Pikabu": {
+      "negative": 58,
+      "neutral": 76,
+      "positive": 87
+    },
+    "Telegram": {
+      "negative": 94,
+      "neutral": 76,
+      "positive": 95
+    },
+    "VK": {
+      "negative": 80,
+      "neutral": 84,
+      "positive": 74
+    },
+    "X": {
+      "negative": 94,
+      "neutral": 81,
+      "positive": 74
+    },
+    "YouTube": {
+      "negative": 74,
+      "neutral": 73,
+      "positive": 80
+    }
+  },
+  "group_overlap_count": 0,
+  "rows_per_group": 5
+}
