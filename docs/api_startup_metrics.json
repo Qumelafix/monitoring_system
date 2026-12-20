@@ -1,0 +1,20 @@
+[
+  {
+    "qwen_preload": false,
+    "ready_s": 2.45,
+    "rss_mib": 141.4,
+    "models": {
+      "baseline": "loaded",
+      "qwen": "not_loaded"
+    }
+  },
+  {
+    "qwen_preload": true,
+    "ready_s": 13.34,
+    "rss_mib": 6392.4,
+    "models": {
+      "baseline": "loaded",
+      "qwen": "loaded"
+    }
+  }
+]

@@ -75,7 +75,7 @@ python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000
 - Qwen загружается **один раз при первом запросе** к ней. Чтобы загрузить её сразу при старте, задайте
   `QWEN_PRELOAD=1` (`QWEN_PRELOAD=1 python -m uvicorn ...` или `$env:QWEN_PRELOAD=1` в PowerShell).
 - При первом обращении веса `Qwen/Qwen2.5-1.5B-Instruct` (~3 ГБ) скачиваются с Hugging Face в
-  `~/.cache/huggingface`; нужен интернет и ~4 ГБ свободной памяти. На Apple Silicon используется MPS,
+  `~/.cache/huggingface`; нужен интернет; процесс API с Qwen занимает ~6,5 ГБ памяти на CPU (float32) и ~3,5 ГБ на MPS (float16). На Apple Silicon используется MPS,
   на остальных устройствах — CPU: ответ Qwen на CPU заметно медленнее (см. раздел «Производительность»).
 - Документация API: http://127.0.0.1:8000/docs (Swagger UI), http://127.0.0.1:8000/openapi.json.
 
@@ -177,7 +177,7 @@ docker compose up --build
 - Веса Qwen скачиваются при первом запросе к ней в том `hf-cache` и сохраняются между перезапусками.
   `QWEN_PRELOAD=1 docker compose up` — загрузить Qwen при старте.
 - В контейнере Qwen работает на CPU (MPS Apple Silicon в Docker недоступен): ответ медленнее, чем при
-  локальном запуске на Mac. Контейнеру нужно не меньше ~6 ГБ памяти (настройки Docker Desktop).
+  локальном запуске на Mac. Qwen на CPU загружается в float32 и занимает ~6,5 ГБ: выделите Docker не меньше 8 ГБ памяти (настройки Docker Desktop).
 - Журнал запросов пишется в `./logs/requests.jsonl` на хосте. На Linux, если каталог создаёт root,
   выполните `mkdir -p logs && chmod 777 logs` перед запуском.
 - Остановка: `docker compose down` (кеш весов сохраняется; `docker compose down -v` удалит и его).

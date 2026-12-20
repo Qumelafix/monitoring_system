@@ -1,0 +1,308 @@
+{
+  "created_at": "2026-12-20T20:24:53+00:00",
+  "git_commit": "ce2ce0880092c09f3f34243df702db5e30ce0316",
+  "url": "http://127.0.0.1:8000",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "cpu_count": 12,
+  "ram_gib": 31.6,
+  "python": "3.12.10",
+  "server_workers": 1,
+  "health_before": {
+    "status": "ok",
+    "models": {
+      "baseline": "loaded",
+      "qwen": "loaded"
+    }
+  },
+  "message_ids": [
+    "S038_V0",
+    "S039_V0",
+    "S004_V0",
+    "S005_V0",
+    "S007_V0",
+    "S009_V0",
+    "S010_V0",
+    "S046_V0",
+    "S014_V0",
+    "S015_V0",
+    "S017_V0",
+    "S018_V0",
+    "S019_V0",
+    "S055_V0",
+    "S023_V0",
+    "S024_V0",
+    "S026_V0",
+    "S027_V0",
+    "S029_V0",
+    "S030_V0",
+    "S032_V0",
+    "S068_V0",
+    "S035_V0",
+    "S070_V0"
+  ],
+  "warmup_requests_per_scenario": 2,
+  "idle_after": {
+    "rss_mib_mean": 6873.0,
+    "rss_mib_peak": 6873.0,
+    "cpu_percent_mean": 25.9,
+    "cpu_percent_peak": 181.2,
+    "samples": 7
+  },
+  "phases": [
+    {
+      "scenario": "baseline",
+      "concurrency": 1,
+      "requests": 240,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 1.224,
+      "throughput_rps": 196.041,
+      "latency": {
+        "n": 240,
+        "mean_ms": 5.07,
+        "p50_ms": 4.66,
+        "p95_ms": 7.95,
+        "max_ms": 13.63
+      },
+      "resources": {
+        "rss_mib_mean": 6486.4,
+        "rss_mib_peak": 6486.4,
+        "cpu_percent_mean": 252.7,
+        "cpu_percent_peak": 754.7,
+        "samples": 4
+      },
+      "server_processing": {
+        "n": 240,
+        "mean_ms": 3.15,
+        "p50_ms": 2.9,
+        "p95_ms": 5.16,
+        "max_ms": 5.85
+      }
+    },
+    {
+      "scenario": "baseline",
+      "concurrency": 4,
+      "requests": 240,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 1.107,
+      "throughput_rps": 216.716,
+      "latency": {
+        "n": 240,
+        "mean_ms": 18.32,
+        "p50_ms": 15.86,
+        "p95_ms": 34.59,
+        "max_ms": 50.85
+      },
+      "resources": {
+        "rss_mib_mean": 6486.8,
+        "rss_mib_peak": 6486.8,
+        "cpu_percent_mean": 96.7,
+        "cpu_percent_peak": 105.7,
+        "samples": 4
+      },
+      "server_processing": {
+        "n": 240,
+        "mean_ms": 14.33,
+        "p50_ms": 12.17,
+        "p95_ms": 29.57,
+        "max_ms": 45.94
+      }
+    },
+    {
+      "scenario": "baseline",
+      "concurrency": 8,
+      "requests": 240,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 0.959,
+      "throughput_rps": 250.333,
+      "latency": {
+        "n": 240,
+        "mean_ms": 31.44,
+        "p50_ms": 30.28,
+        "p95_ms": 44.59,
+        "max_ms": 58.84
+      },
+      "resources": {
+        "rss_mib_mean": 6487.8,
+        "rss_mib_peak": 6487.8,
+        "cpu_percent_mean": 109.9,
+        "cpu_percent_peak": 123.4,
+        "samples": 3
+      },
+      "server_processing": {
+        "n": 240,
+        "mean_ms": 24.38,
+        "p50_ms": 24.61,
+        "p95_ms": 34.19,
+        "max_ms": 44.6
+      }
+    },
+    {
+      "scenario": "baseline",
+      "concurrency": 16,
+      "requests": 240,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 0.885,
+      "throughput_rps": 271.152,
+      "latency": {
+        "n": 240,
+        "mean_ms": 57.38,
+        "p50_ms": 57.53,
+        "p95_ms": 71.67,
+        "max_ms": 92.26
+      },
+      "resources": {
+        "rss_mib_mean": 6489.9,
+        "rss_mib_peak": 6489.9,
+        "cpu_percent_mean": 110.1,
+        "cpu_percent_peak": 112.5,
+        "samples": 3
+      },
+      "server_processing": {
+        "n": 240,
+        "mean_ms": 46.0,
+        "p50_ms": 46.52,
+        "p95_ms": 59.34,
+        "max_ms": 70.77
+      }
+    },
+    {
+      "scenario": "qwen-zero-shot",
+      "concurrency": 1,
+      "requests": 24,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 56.202,
+      "throughput_rps": 0.427,
+      "latency": {
+        "n": 24,
+        "mean_ms": 2341.64,
+        "p50_ms": 2335.34,
+        "p95_ms": 2507.33,
+        "max_ms": 2543.52
+      },
+      "resources": {
+        "rss_mib_mean": 6495.0,
+        "rss_mib_peak": 6529.2,
+        "cpu_percent_mean": 980.3,
+        "cpu_percent_peak": 1062.5,
+        "samples": 221
+      },
+      "server_processing": {
+        "n": 24,
+        "mean_ms": 2337.66,
+        "p50_ms": 2332.01,
+        "p95_ms": 2504.0,
+        "max_ms": 2524.99
+      }
+    },
+    {
+      "scenario": "qwen-zero-shot",
+      "concurrency": 4,
+      "requests": 24,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 59.129,
+      "throughput_rps": 0.406,
+      "latency": {
+        "n": 24,
+        "mean_ms": 9185.67,
+        "p50_ms": 9695.2,
+        "p95_ms": 10222.38,
+        "max_ms": 10531.89
+      },
+      "resources": {
+        "rss_mib_mean": 6595.3,
+        "rss_mib_peak": 6624.5,
+        "cpu_percent_mean": 950.5,
+        "cpu_percent_peak": 1106.2,
+        "samples": 232
+      },
+      "server_processing": {
+        "n": 24,
+        "mean_ms": 9180.71,
+        "p50_ms": 9691.15,
+        "p95_ms": 10217.44,
+        "max_ms": 10528.64
+      },
+      "health_during_load": {
+        "n": 115,
+        "mean_ms": 5.89,
+        "p50_ms": 5.6,
+        "p95_ms": 7.69,
+        "max_ms": 14.57
+      }
+    },
+    {
+      "scenario": "qwen-few-shot",
+      "concurrency": 1,
+      "requests": 24,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 146.556,
+      "throughput_rps": 0.164,
+      "latency": {
+        "n": 24,
+        "mean_ms": 6106.4,
+        "p50_ms": 5592.76,
+        "p95_ms": 9050.75,
+        "max_ms": 9140.86
+      },
+      "resources": {
+        "rss_mib_mean": 6633.2,
+        "rss_mib_peak": 6708.5,
+        "cpu_percent_mean": 904.1,
+        "cpu_percent_peak": 1062.5,
+        "samples": 561
+      },
+      "server_processing": {
+        "n": 24,
+        "mean_ms": 6102.76,
+        "p50_ms": 5589.32,
+        "p95_ms": 9046.7,
+        "max_ms": 9137.0
+      }
+    },
+    {
+      "scenario": "qwen-few-shot",
+      "concurrency": 4,
+      "requests": 24,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 220.344,
+      "throughput_rps": 0.109,
+      "latency": {
+        "n": 24,
+        "mean_ms": 34839.49,
+        "p50_ms": 36385.28,
+        "p95_ms": 46169.04,
+        "max_ms": 46431.23
+      },
+      "resources": {
+        "rss_mib_mean": 6896.1,
+        "rss_mib_peak": 7032.7,
+        "cpu_percent_mean": 680.7,
+        "cpu_percent_peak": 806.2,
+        "samples": 675
+      },
+      "server_processing": {
+        "n": 24,
+        "mean_ms": 34829.13,
+        "p50_ms": 36376.05,
+        "p95_ms": 46162.99,
+        "max_ms": 46410.45
+      },
+      "health_during_load": {
+        "n": 341,
+        "mean_ms": 10.94,
+        "p50_ms": 6.69,
+        "p95_ms": 10.04,
+        "max_ms": 741.21
+      }
+    }
+  ]
+}

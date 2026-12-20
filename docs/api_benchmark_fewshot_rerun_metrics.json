@@ -1,0 +1,121 @@
+{
+  "created_at": "2026-12-20T20:31:58+00:00",
+  "git_commit": "ce2ce0880092c09f3f34243df702db5e30ce0316",
+  "url": "http://127.0.0.1:8000",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "cpu_count": 12,
+  "ram_gib": 31.6,
+  "python": "3.12.10",
+  "server_workers": 1,
+  "health_before": {
+    "status": "ok",
+    "models": {
+      "baseline": "loaded",
+      "qwen": "loaded"
+    }
+  },
+  "message_ids": [
+    "S038_V0",
+    "S039_V0",
+    "S004_V0",
+    "S005_V0",
+    "S007_V0",
+    "S009_V0",
+    "S010_V0",
+    "S046_V0",
+    "S014_V0",
+    "S015_V0",
+    "S017_V0",
+    "S018_V0",
+    "S019_V0",
+    "S055_V0",
+    "S023_V0",
+    "S024_V0",
+    "S026_V0",
+    "S027_V0",
+    "S029_V0",
+    "S030_V0",
+    "S032_V0",
+    "S068_V0",
+    "S035_V0",
+    "S070_V0"
+  ],
+  "warmup_requests_per_scenario": 2,
+  "idle_after": {
+    "rss_mib_mean": 7092.3,
+    "rss_mib_peak": 7092.3,
+    "cpu_percent_mean": 96.4,
+    "cpu_percent_peak": 675.0,
+    "samples": 7
+  },
+  "phases": [
+    {
+      "scenario": "qwen-few-shot",
+      "concurrency": 1,
+      "requests": 24,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 217.322,
+      "throughput_rps": 0.11,
+      "latency": {
+        "n": 24,
+        "mean_ms": 9054.99,
+        "p50_ms": 9062.39,
+        "p95_ms": 9349.58,
+        "max_ms": 9372.05
+      },
+      "resources": {
+        "rss_mib_mean": 6891.7,
+        "rss_mib_peak": 6914.1,
+        "cpu_percent_mean": 700.8,
+        "cpu_percent_peak": 812.5,
+        "samples": 732
+      },
+      "server_processing": {
+        "n": 24,
+        "mean_ms": 9050.22,
+        "p50_ms": 9058.05,
+        "p95_ms": 9345.21,
+        "max_ms": 9367.77
+      }
+    },
+    {
+      "scenario": "qwen-few-shot",
+      "concurrency": 4,
+      "requests": 24,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 157.494,
+      "throughput_rps": 0.152,
+      "latency": {
+        "n": 24,
+        "mean_ms": 24875.5,
+        "p50_ms": 21920.73,
+        "p95_ms": 36351.51,
+        "max_ms": 42066.84
+      },
+      "resources": {
+        "rss_mib_mean": 7100.8,
+        "rss_mib_peak": 7192.2,
+        "cpu_percent_mean": 873.3,
+        "cpu_percent_peak": 1112.5,
+        "samples": 550
+      },
+      "server_processing": {
+        "n": 24,
+        "mean_ms": 24868.91,
+        "p50_ms": 21915.47,
+        "p95_ms": 36343.95,
+        "max_ms": 42061.98
+      },
+      "health_during_load": {
+        "n": 276,
+        "mean_ms": 6.2,
+        "p50_ms": 5.66,
+        "p95_ms": 7.98,
+        "max_ms": 70.84
+      }
+    }
+  ]
+}
