@@ -1,0 +1,73 @@
+id,created_at,source,brand,text,sentiment,group_id,scenario_type
+P001,2026-10-11 03:01:00,X,Apple,Ночные фотографии на Apple iPhone приятно удивили. Даже без вспышки всё чётко 📸,positive,scenario_001,base
+P002,2026-09-16 07:08:00,Telegram,Apple,"Часам Apple уже три года, а работают без единого сбоя. Отличная покупка!",positive,scenario_002,base
+P003,2026-10-14 23:57:00,Telegram,Apple,"Да, техника Apple дорогая, но за удобство и стабильность я готов платить.",positive,scenario_003,base
+P004,2026-10-08 13:02:00,Telegram,Apple,Apple добавила в каталог несколько новых цветов чехлов.,neutral,scenario_004,base
+P005,2026-09-06 06:14:00,Telegram,Apple,"Подскажите, когда состоится следующая презентация Apple?",neutral,scenario_005,base
+P006,2026-10-06 06:45:00,Pikabu,Apple,В продаже появился Apple iPhone с накопителем на 256 ГБ.,neutral,scenario_006,base
+P007,2026-09-15 14:37:00,X,Apple,После обновления Apple iPhone разряжается к обеду. Очень раздражает.,negative,scenario_007,base
+P008,2026-10-22 00:48:00,VK,Apple,"Спасибо Apple за очередное обновление, после которого половина приложений вылетает 🙃",negative,scenario_008,base
+P009,2026-10-15 13:21:00,X,Apple,"Камера Apple отличная, но батарея настолько слабая, что телефон не могу рекомендовать.",negative,scenario_009,base
+P010,2026-09-10 06:48:00,X,Samsung,У Samsung потрясающий экран. После старого телефона разница огромная.,positive,scenario_010,base
+P011,2026-09-07 02:24:00,Telegram,Samsung,"Samsung наконец сделал смартфон, который спокойно держит заряд два дня. Кайф!",positive,scenario_011,base
+P012,2026-09-23 11:38:00,X,Samsung,"Наушники Samsung оказались удобнее, чем я ожидала. Звук тоже отличный.",positive,scenario_012,base
+P013,2026-10-22 01:46:00,Pikabu,Samsung,Samsung представила новую серию смартфонов на сегодняшней презентации.,neutral,scenario_013,base
+P014,2026-10-05 03:59:00,Pikabu,Samsung,"Кто-нибудь знает, когда Samsung начнёт продавать эту модель в Беларуси?",neutral,scenario_014,base
+P015,2026-09-06 17:18:00,X,Samsung,В характеристиках Samsung указана поддержка беспроводной зарядки.,neutral,scenario_015,base
+P016,2026-10-07 06:45:00,Telegram,Samsung,Будильник Samsung не сработал после обновления. Из-за этого опоздал на работу.,negative,scenario_016,base
+P017,2026-09-03 21:14:00,X,Samsung,"Фото на Samsung при хорошем освещении нормальные, но ночью сплошное мыло.",negative,scenario_017,base
+P018,2026-09-06 07:55:00,Telegram,Samsung,Телефон Samsung уже третий раз зависает во время звонка. Надоело.,negative,scenario_018,base
+P019,2026-09-25 08:29:00,X,Xiaomi,"За свои деньги Xiaomi просто находка. Работает быстро, всё устраивает.",positive,scenario_019,base
+P020,2026-09-11 11:22:00,VK,Xiaomi,"У Xiaomi зарядка настолько быстрая, что теперь сложно вернуться к старому телефону.",positive,scenario_020,base
+P021,2026-10-13 08:44:00,Telegram,Xiaomi,Робот-пылесос Xiaomi реально облегчил уборку. Пользуюсь каждый день 😊,positive,scenario_021,base
+P022,2026-10-09 20:10:00,VK,Xiaomi,Для Xiaomi вышла новая версия прошивки. Размер обновления — около 2 ГБ.,neutral,scenario_022,base
+P023,2026-09-11 14:24:00,X,Xiaomi,В магазине появились две новые модели смартфонов Xiaomi.,neutral,scenario_023,base
+P024,2026-10-30 20:44:00,VK,Xiaomi,Ищу отзывы владельцев Xiaomi: как ведёт себя телефон спустя год?,neutral,scenario_024,base
+P025,2026-10-14 10:53:00,Telegram,Xiaomi,На Xiaomi постоянно выскакивает реклама в системных приложениях. Бесит.,negative,scenario_025,base
+P026,2026-09-15 01:51:00,X,Xiaomi,Xiaomi теряет Bluetooth-соединение с наушниками по несколько раз за день.,negative,scenario_026,base
+P027,2026-09-26 08:04:00,VK,Xiaomi,Приложение камеры на Xiaomi вылетает почти при каждом запуске. Разочарование.,negative,scenario_027,base
+P028,2026-10-29 18:56:00,X,Huawei,Часы Huawei приятно удивили автономностью: заряжаю раз в неделю.,positive,scenario_028,base
+P029,2026-09-14 20:31:00,Pikabu,Huawei,Купила наушники Huawei и не пожалела. Шумоподавление работает отлично.,positive,scenario_029,base
+P030,2026-10-27 20:29:00,VK,Huawei,Роутер Huawei стабильно работает уже год. Ни одного обрыва связи.,positive,scenario_030,base
+P031,2026-09-17 04:15:00,X,Huawei,Huawei анонсировала новую линейку носимых устройств.,neutral,scenario_031,base
+P032,2026-10-18 18:27:00,Pikabu,Huawei,В описании Huawei указана поддержка нескольких спутниковых систем.,neutral,scenario_032,base
+P033,2026-09-24 07:08:00,Pikabu,Huawei,"Кто знает, появится ли эта модель Huawei в местных магазинах?",neutral,scenario_033,base
+P034,2026-09-06 01:55:00,Telegram,Huawei,Часы Huawei перестали синхронизировать тренировки с приложением. Очень неудобно.,negative,scenario_034,base
+P035,2026-09-10 20:10:00,Pikabu,Huawei,Мой Huawei сильно нагревается даже при обычном просмотре видео.,negative,scenario_035,base
+P036,2026-10-09 02:24:00,Pikabu,Huawei,Ну спасибо Huawei: после обновления уведомления приходят с задержкой в час.,negative,scenario_036,base
+P037,2026-10-26 13:08:00,Telegram,Apple,"У подруги Samsung экран ярче, но мой Apple iPhone снимает видео заметно лучше. Очень довольна.",positive,scenario_037,comparison
+P038,2026-10-10 12:24:00,X,Apple,"Да, у Apple аксессуары недешёвые, зато мой MacBook уже четвёртый год работает как новый.",positive,scenario_038,qualified_positive
+P039,2026-09-18 05:32:00,Pikabu,Apple,Apple реально выручила: все заметки перенеслись на новый телефон без лишней возни.,positive,scenario_039,personal_experience
+P040,2026-09-02 15:10:00,VK,Apple,"Кто знает, сколько стоит замена аккумулятора в сервисе Apple?",neutral,scenario_040,question
+P041,2026-10-07 21:30:00,Telegram,Apple,В каталоге Apple Watch есть версии с GPS и с поддержкой сотовой связи.,neutral,scenario_041,factual
+P042,2026-09-02 04:32:00,VK,Apple,"Подскажите, какой кабель нужен для подключения монитора к Apple MacBook?",neutral,scenario_042,question
+P043,2026-09-12 10:07:00,VK,Apple,"Ну конечно, Apple, очень удобно — новый кабель перестал заряжать телефон прямо перед поездкой 🙄",negative,scenario_043,sarcasm
+P044,2026-10-16 07:55:00,VK,Apple,"У Apple отличная камера, но iPhone снова перегревается при видеозвонках. Уже устала.",negative,scenario_044,qualified_negative
+P045,2026-10-29 14:03:00,X,Apple,AirDrop на моём Apple срабатывает через раз. Постоянно приходится пересылать файлы вручную.,negative,scenario_045,personal_experience
+P046,2026-09-22 00:20:00,VK,Samsung,"Перешла с Xiaomi на Samsung: интерфейс понятнее, ничего не тормозит. Рада, что сменила.",positive,scenario_046,comparison
+P047,2026-10-04 10:43:00,X,Samsung,"Samsung тяжеловат, зато экран настолько хорош, что фильмы смотреть одно удовольствие.",positive,scenario_047,qualified_positive
+P048,2026-10-09 12:25:00,X,Samsung,"Samsung, спасибо за удобные настройки доступности: мама сама разобралась с телефоном.",positive,scenario_048,personal_experience
+P049,2026-10-18 09:50:00,VK,Samsung,"В чате обсуждают, какой объём памяти выбрать у Samsung: 128 или 256 ГБ.",neutral,scenario_049,discussion
+P050,2026-09-23 19:35:00,Pikabu,Samsung,Когда Samsung планирует обновить линейку планшетов?,neutral,scenario_050,question
+P051,2026-09-18 14:05:00,Pikabu,Samsung,На коробке телефона Samsung указан серийный номер и страна производства.,neutral,scenario_051,factual
+P052,2026-09-17 05:39:00,VK,Samsung,"Samsung, классное обновление: теперь клавиатура пропадает при каждом втором сообщении 🙃",negative,scenario_052,sarcasm
+P053,2026-10-29 09:30:00,X,Samsung,"В Samsung хорошая камера, но микрофон постоянно хрипит во время звонков. Придётся сдавать.",negative,scenario_053,qualified_negative
+P054,2026-10-29 02:56:00,Telegram,Samsung,После перехода с Apple на Samsung стала чаще пропадать сеть. Уже жалею о покупке.,negative,scenario_054,comparison
+P055,2026-10-17 12:52:00,Pikabu,Xiaomi,"Две недели тестирую Xiaomi: ничего не зависает, GPS ловит быстро. Приятно удивлён.",positive,scenario_055,personal_experience
+P056,2026-10-13 14:30:00,VK,Xiaomi,"Камера Xiaomi не флагманская, зато батарея живёт два дня. Для меня это важнее.",positive,scenario_056,qualified_positive
+P057,2026-10-02 07:06:00,Pikabu,Xiaomi,"Маме взяли недорогой Xiaomi, теперь сама отправляет видео и очень довольна покупкой.",positive,scenario_057,personal_experience
+P058,2026-09-27 17:55:00,Pikabu,Xiaomi,"На форуме обсуждают, какие модели Xiaomi получат следующую версию оболочки.",neutral,scenario_058,discussion
+P059,2026-09-15 07:23:00,VK,Xiaomi,В комплекте с новым Xiaomi идёт зарядный блок или его нужно докупать?,neutral,scenario_059,question
+P060,2026-10-04 12:05:00,X,Xiaomi,В описании смартфона Xiaomi указаны два слота для SIM-карт.,neutral,scenario_060,factual
+P061,2026-10-28 01:34:00,VK,Xiaomi,"Xiaomi, спасибо за квест: чтобы отключить рекламу, пришлось копаться в настройках полвечера 🙃",negative,scenario_061,sarcasm
+P062,2026-09-07 13:00:00,Telegram,Xiaomi,"Экран Xiaomi яркий, спору нет, но телефон уже два раза сам перезагрузился. Больше не доверяю.",negative,scenario_062,qualified_negative
+P063,2026-10-18 17:27:00,VK,Xiaomi,Старый Samsung держал связь лучше: мой Xiaomi в метро постоянно теряет сеть. Разочарован.,negative,scenario_063,comparison
+P064,2026-10-21 08:44:00,Pikabu,Huawei,Наушники Huawei не выпадают даже на пробежке. Наконец-то нашла удобную модель.,positive,scenario_064,personal_experience
+P065,2026-10-02 06:59:00,Pikabu,Huawei,"У Huawei не всё идеально с приложениями, зато планшет для учёбы оказался очень удобным.",positive,scenario_065,qualified_positive
+P066,2026-09-23 07:10:00,Pikabu,Huawei,Перешёл с Xiaomi на Huawei ради часов: заряд держат заметно дольше. Покупкой доволен.,positive,scenario_066,comparison
+P067,2026-10-22 16:00:00,Pikabu,Huawei,Huawei опубликовала описание новой модели часов с перечнем датчиков.,neutral,scenario_067,factual
+P068,2026-10-11 03:55:00,Pikabu,Huawei,"Подскажите, какие ремешки подходят к Huawei Watch?",neutral,scenario_068,question
+P069,2026-10-22 19:14:00,Pikabu,Huawei,На сайте Huawei появилась инструкция по переносу контактов на новое устройство.,neutral,scenario_069,factual
+P070,2026-09-24 21:18:00,Telegram,Huawei,"Спасибо Huawei: уведомление приходит уже после того, как я прочитала сообщение 🙃",negative,scenario_070,sarcasm
+P071,2026-10-05 17:44:00,VK,Huawei,"У Huawei красивый корпус, но планшет зависает при открытии PDF. Пользоваться неудобно.",negative,scenario_071,qualified_negative
+P072,2026-10-26 00:01:00,VK,Huawei,"На старых часах Samsung шаги считались точнее, Huawei иногда добавляет лишнюю тысячу.",negative,scenario_072,comparison

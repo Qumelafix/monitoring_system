@@ -1,0 +1,54 @@
+{
+  "source": "data/raw/synthetic_brand_reviews_draft_v2.csv",
+  "records": 1200,
+  "groups": 240,
+  "unique_normalized_texts": 1200,
+  "status_distribution": {
+    "approved": 240,
+    "pending": 960
+  },
+  "brand_distribution": {
+    "Apple": 300,
+    "Samsung": 300,
+    "Xiaomi": 300,
+    "Huawei": 300
+  },
+  "sentiment_distribution": {
+    "negative": 400,
+    "neutral": 400,
+    "positive": 400
+  },
+  "brand_sentiment_counts": {
+    "Apple/positive": 100,
+    "Apple/neutral": 100,
+    "Apple/negative": 100,
+    "Samsung/positive": 100,
+    "Samsung/neutral": 100,
+    "Samsung/negative": 100,
+    "Xiaomi/positive": 100,
+    "Xiaomi/neutral": 100,
+    "Xiaomi/negative": 100,
+    "Huawei/positive": 100,
+    "Huawei/neutral": 100,
+    "Huawei/negative": 100
+  },
+  "originals_without_explicit_brand": [
+    "S073_V0",
+    "S074_V0",
+    "S084_V0"
+  ],
+  "warning_counts": {
+    "мало_общих_слов_с_оригиналом": 102,
+    "возможная_оценка_в_neutral": 62,
+    "вопрос_изменен_на_утверждение": 28,
+    "markdown_в_тексте": 8
+  },
+  "pending_generated_variants": 960,
+  "priority_high": 189,
+  "priority_normal": 771,
+  "notes": [
+    "Предупреждения являются эвристикой, а не доказательством неверной метки.",
+    "Низкое лексическое сходство не равнозначно различию смысла.",
+    "Нельзя использовать черновик как финальные train/val/test до проверки разметки."
+  ]
+}

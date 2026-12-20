@@ -1,0 +1,135 @@
+{
+  "dataset_name": "Synthetic Russian-language brand sentiment posts (v1)",
+  "purpose": "Классификация тональности сообщений о брендах Apple, Samsung, Xiaomi, Huawei",
+  "synthetic_data": true,
+  "data_generation": "240 вручную одобренных сценариев; 4 варианта на сценарий, сгенерированные gemma3:4b",
+  "random_seed": 42,
+  "total_rows": 1200,
+  "unique_groups": 240,
+  "brands": {
+    "Apple": 300,
+    "Samsung": 300,
+    "Xiaomi": 300,
+    "Huawei": 300
+  },
+  "sentiment_distribution": {
+    "negative": 400,
+    "neutral": 390,
+    "positive": 410
+  },
+  "brand_sentiment_distribution": {
+    "Apple": {
+      "positive": 104,
+      "neutral": 96,
+      "negative": 100
+    },
+    "Samsung": {
+      "positive": 102,
+      "neutral": 98,
+      "negative": 100
+    },
+    "Xiaomi": {
+      "positive": 104,
+      "neutral": 96,
+      "negative": 100
+    },
+    "Huawei": {
+      "positive": 100,
+      "neutral": 100,
+      "negative": 100
+    }
+  },
+  "missing_values": {
+    "id": 0,
+    "created_at": 0,
+    "source": 0,
+    "brand": 0,
+    "text": 0,
+    "sentiment": 0,
+    "group_id": 0
+  },
+  "exact_duplicates": 0,
+  "punctuation_insensitive_duplicate_pairs": [],
+  "rows_without_literal_brand_mention": [
+    {
+      "id": "S073_V0",
+      "brand": "Apple",
+      "text": "После переезда настроила новый MacBook за несколько минут: все нужные файлы уже были в iCloud. Очень удобно."
+    },
+    {
+      "id": "S074_V0",
+      "brand": "Apple",
+      "text": "Думал, что AirPods будут постоянно выпадать, но ошибся: сидят отлично даже во время тренировки."
+    },
+    {
+      "id": "S084_V0",
+      "brand": "Apple",
+      "text": "Мне нравится дизайн MacBook, но вентилятор постоянно шумит даже при обычной работе. Покупкой разочарован."
+    }
+  ],
+  "reviews": {
+    "human_reviewed_seed": 240,
+    "automatic_screening_only": 579,
+    "human_reviewed_variant": 381
+  },
+  "corrected_texts": 249,
+  "corrected_labels": 10,
+  "average_text_length_chars": 104.6,
+  "min_text_length_chars": 50,
+  "max_text_length_chars": 206,
+  "splitting": {
+    "method": "Групповая детерминированная стратификация по бренду и ИСХОДНОЙ метке сценария",
+    "group_key": "group_id",
+    "seed": 42,
+    "reason": "Все 5 вариантов одного сценария в одной выборке, без утечки между train/val/test",
+    "target_ratio": "70/15/15",
+    "splits": {
+      "train": {
+        "rows": 840,
+        "groups": 168,
+        "labels": {
+          "neutral": 273,
+          "positive": 287,
+          "negative": 280
+        }
+      },
+      "val": {
+        "rows": 180,
+        "groups": 36,
+        "labels": {
+          "negative": 60,
+          "positive": 61,
+          "neutral": 59
+        }
+      },
+      "test": {
+        "rows": 180,
+        "groups": 36,
+        "labels": {
+          "positive": 62,
+          "negative": 60,
+          "neutral": 58
+        }
+      }
+    },
+    "test_data_policy": "Использовать test только для финальной оценки, не для подбора модели или промптов"
+  },
+  "limitations": [
+    "Данные синтетические: не являются репрезентативной случайной выборкой реальных соцсетей.",
+    "579 сгенерированных вариантов не проходили ручную проверку; маркированы как auto_accepted_unreviewed.",
+    "Автоматический скрининг не гарантирует правильность тональности и фактов.",
+    "Метаданные о времени и источнике синтетические и не должны трактоваться как реальные публикации.",
+    "Некоторые варианты одного сценария имеют разные итоговые метки после ручной корректировки.",
+    "Сходство по смыслу между разными группами не исключено и требует отдельного анализа."
+  ],
+  "inputs": {
+    "draft_csv": "data/raw/synthetic_brand_reviews_draft_v2.csv",
+    "manual_review_queue_csv": "data/processed/dataset_review_queue.csv"
+  },
+  "outputs": {
+    "full": "data/processed/brand_sentiment_final.csv",
+    "train": "data/processed/train_final.csv",
+    "val": "data/processed/val_final.csv",
+    "test": "data/processed/test_final.csv"
+  }
+}
