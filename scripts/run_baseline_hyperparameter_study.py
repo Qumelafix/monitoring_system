@@ -6,11 +6,11 @@ Run from repository root:
     python scripts/run_baseline_hyperparameter_study.py --run
 
 Inputs (read-only):
-    data/processed/train_final.csv, data/processed/val_final.csv
+    data/processed/train.csv, data/processed/val.csv
     models/baseline_tfidf_lr.joblib
     data/processed/baseline_val_predictions.csv
-    data/processed/qwen_val_zero_shot_predictions.csv
-    data/processed/qwen_val_few_shot_predictions.csv
+    data/processed/qwen_validation_zero_shot_predictions.csv
+    data/processed/qwen_validation_few_shot_predictions.csv
 
 Outputs:
     docs/baseline_hyperparameters_report.md
@@ -55,13 +55,13 @@ except ImportError as exc:
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "processed"
 DOCS = ROOT / "docs"
-TRAIN = DATA / "train_final.csv"
-VAL = DATA / "val_final.csv"
+TRAIN = DATA / "train.csv"
+VAL = DATA / "val.csv"
 MODEL = ROOT / "models" / "baseline_tfidf_lr.joblib"
 SAVED = {
     "Original baseline (fixed)": (DATA / "baseline_val_predictions.csv", "predicted_sentiment"),
-    "Qwen zero-shot (fixed)": (DATA / "qwen_val_zero_shot_predictions.csv", "prediction"),
-    "Qwen few-shot (fixed)": (DATA / "qwen_val_few_shot_predictions.csv", "prediction"),
+    "Qwen zero-shot (fixed)": (DATA / "qwen_validation_zero_shot_predictions.csv", "prediction"),
+    "Qwen few-shot (fixed)": (DATA / "qwen_validation_few_shot_predictions.csv", "prediction"),
 }
 REPORT = DOCS / "baseline_hyperparameters_report.md"
 JSON_OUT = DOCS / "baseline_hyperparameters_results.json"
@@ -74,8 +74,50 @@ FOLDS = 4
 GRID = list(itertools.product(((1, 1), (1, 2)), (1, 2), (0.1, 1.0, 10.0)))
 
 
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def canonical_csv_sha256(path: Path) -> str:
+    """Хеш заголовка и строк CSV без зависимости от BOM и переносов строк."""
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        fields = reader.fieldnames
+        rows = list(reader)
+    content = [fields, [[row[field] for field in fields] for row in rows]]
+    payload = json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def verify_context(model_path: Path) -> None:
+    """Сверить текущие данные, модель и метаданные validation-предсказаний."""
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from app.ml.qwen_model import MODEL_REVISION
+
+    def read_json(path):
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    passport = read_json(DOCS / "dataset_passport.json")
+    hashes = {
+        "train": canonical_csv_sha256(TRAIN),
+        "validation": canonical_csv_sha256(VAL),
+    }
+    if (hashes["train"] != passport["canonical_sha256"]["train.csv"]
+            or hashes["validation"] != passport["canonical_sha256"]["val.csv"]):
+        raise ValueError("Train или validation не совпадают с паспортом")
+
+    baseline = read_json(DOCS / "baseline_val_metrics.json")
+    if baseline["canonical_input_sha256"] != hashes:
+        raise ValueError("Метрики baseline относятся к другим данным")
+    model_sha = hashlib.sha256(model_path.read_bytes()).hexdigest()
+    if baseline["model_sha256"] != model_sha:
+        raise ValueError("Baseline не совпадает с сохранёнными метриками")
+
+    for mode in ("zero-shot", "few-shot"):
+        slug = mode.replace("-", "_")
+        result = read_json(DOCS / f"qwen_validation_{slug}_metrics.json")
+        if (result["mode"] != mode or result["model_revision"] != MODEL_REVISION
+                or result["canonical_input_sha256"] != hashes):
+            raise ValueError(f"Метрики Qwen {mode} относятся к другой конфигурации")
+
+
 
 
 def read_data(path: Path, split: str, rows_expected: int):
@@ -113,7 +155,7 @@ def read_predictions(path: Path, pred_key: str, val_by_id: dict):
         raise ValueError(f"Несовпадение числа строк/ID в {path.name}")
     result = {r["id"]: r for r in rows}
     if set(result) != set(val_by_id):
-        raise ValueError(f"Не совпали ID с val_final.csv в {path.name}")
+        raise ValueError(f"Не совпали ID с val.csv в {path.name}")
     for ident, row in result.items():
         orig = val_by_id[ident]
         for key in ("text", "brand", "group_id"):
@@ -150,6 +192,7 @@ def make_pipeline(ngram_range, min_df, c):
 
 
 def check_inputs():
+    verify_context(MODEL)
     train = read_data(TRAIN, "train", 840)
     val = read_data(VAL, "val", 180)
     ids_train = {r["id"] for r in train}
@@ -249,15 +292,16 @@ def run():
         "study_type": "retrospective_exploratory_after_original_test_was_viewed",
         "model_unchanged_in_repository": True,
         "test_used": False,
+        "csv_hash_format": "canonical_json_utf8_v1",
         "selection_source": "StratifiedGroupKFold on train only",
-        "validation_source": "val_final.csv for one-time descriptive comparison",
+        "validation_source": "val.csv for one-time descriptive comparison",
         "random_seed": SEED,
         "cv_folds": FOLDS,
         "cv_train_groups": group_count,
         "train_rows": len(train),
         "val_rows": len(val),
-        "train_sha256": sha256(TRAIN),
-        "val_sha256": sha256(VAL),
+        "train_canonical_sha256": canonical_csv_sha256(TRAIN),
+        "val_canonical_sha256": canonical_csv_sha256(VAL),
         "python_version": platform.python_version(),
         "sklearn_version": sklearn.__version__,
         "best_trial_id": winner["trial_id"],
@@ -300,7 +344,7 @@ def run():
         "**Исполнитель: ML-инженер.**", "",
         "## Цель и протокол", "",
         "Эксперимент сравнивает 12 конфигураций TF-IDF + Logistic Regression. "
-        "Параметры подбираются на `train_final.csv` по **4-fold StratifiedGroupKFold** "
+        "Параметры подбираются на `train.csv` по **4-fold StratifiedGroupKFold** "
         "с группировкой по `group_id`. Текстовые признаки TF-IDF обучаются отдельно "
         "в каждом тренировочном фолде, чтобы исключить утечку данных.", "",
         "Настраиваются: диапазон словесных n-грамм `(1,1)`/`(1,2)`, `min_df` = `1`/`2`, "
@@ -354,16 +398,16 @@ def run():
         "исходный `models/baseline_tfidf_lr.joblib` не изменён.",
         "5. Нельзя заявлять о новом тестовом улучшении: оригинальный test был ранее просмотрен, "
         "а этот эксперимент к нему не обращался и не пересчитывал финальные метрики.",
-        "6. Часть синтетических меток прошла только автоматический скрининг.",
+        "6. Все сообщения прошли ручную проверку; для 579 исходные метки были видны проверяющему.",
         "7. При близких результатах конфигураций различия могут объясняться составом CV-folds; "
         "ранжирование описательное и не доказывает универсального превосходства.", "",
         "## Артефакты", "",
         "- Скрипт: `scripts/run_baseline_hyperparameter_study.py`.",
         "- Полный список конфигураций, баллы всех фолдов, времена: `docs/baseline_hyperparameters_trials.csv`.",
-        "- Структурированные метрики, сведения об окружении, SHA256 train/val: "
+        "- Структурированные метрики, сведения об окружении, канонические SHA256 train/val: "
         "`docs/baseline_hyperparameters_results.json`.",
         "- Зафиксированные предсказания: `data/processed/baseline_val_predictions.csv`, "
-        "`qwen_val_zero_shot_predictions.csv`, `qwen_val_few_shot_predictions.csv`.", "",
+        "`qwen_validation_zero_shot_predictions.csv`, `qwen_validation_few_shot_predictions.csv`.", "",
     ]
     REPORT.write_text("\n".join(lines), encoding="utf-8")
     print("\n=== РЕЗУЛЬТАТЫ ДОПОЛНИТЕЛЬНОГО ЭТАПА 2 ===")

@@ -5,7 +5,7 @@ Run from repository root:
     python scripts/evaluate_linear_svc.py --check
     python scripts/evaluate_linear_svc.py --run
 
-Read-only inputs: train_final.csv, val_final.csv, saved val predictions,
+Read-only inputs: train.csv, val.csv, saved val predictions,
 original baseline model, and preceding hyperparameter study JSON.
 Output files ONLY (created in this step):
     docs/linear_svc_comparison_report.md
@@ -45,14 +45,14 @@ except ImportError as exc:
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "processed"
 DOCS = ROOT / "docs"
-TRAIN = DATA / "train_final.csv"
-VAL = DATA / "val_final.csv"
+TRAIN = DATA / "train.csv"
+VAL = DATA / "val.csv"
 BASE_MODEL = ROOT / "models" / "baseline_tfidf_lr.joblib"
 PREV_STUDY = DOCS / "baseline_hyperparameters_results.json"
 PREDS = {
     "Original baseline (fixed)": (DATA / "baseline_val_predictions.csv", "predicted_sentiment"),
-    "Qwen zero-shot (fixed)": (DATA / "qwen_val_zero_shot_predictions.csv", "prediction"),
-    "Qwen few-shot (fixed)": (DATA / "qwen_val_few_shot_predictions.csv", "prediction"),
+    "Qwen zero-shot (fixed)": (DATA / "qwen_validation_zero_shot_predictions.csv", "prediction"),
+    "Qwen few-shot (fixed)": (DATA / "qwen_validation_few_shot_predictions.csv", "prediction"),
 }
 REPORT = DOCS / "linear_svc_comparison_report.md"
 RESULTS = DOCS / "linear_svc_comparison_results.json"
@@ -64,8 +64,50 @@ SEED, K = 42, 4
 GRID = list(itertools.product(((1, 1), (1, 2)), (1, 2), (0.1, 1.0, 10.0)))
 
 
-def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def canonical_csv_sha256(path: Path) -> str:
+    """Хеш заголовка и строк CSV без зависимости от BOM и переносов строк."""
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        fields = reader.fieldnames
+        rows = list(reader)
+    content = [fields, [[row[field] for field in fields] for row in rows]]
+    payload = json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def verify_context(model_path: Path) -> None:
+    """Сверить текущие данные, модель и метаданные validation-предсказаний."""
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from app.ml.qwen_model import MODEL_REVISION
+
+    def read_json(path):
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    passport = read_json(DOCS / "dataset_passport.json")
+    hashes = {
+        "train": canonical_csv_sha256(TRAIN),
+        "validation": canonical_csv_sha256(VAL),
+    }
+    if (hashes["train"] != passport["canonical_sha256"]["train.csv"]
+            or hashes["validation"] != passport["canonical_sha256"]["val.csv"]):
+        raise ValueError("Train или validation не совпадают с паспортом")
+
+    baseline = read_json(DOCS / "baseline_val_metrics.json")
+    if baseline["canonical_input_sha256"] != hashes:
+        raise ValueError("Метрики baseline относятся к другим данным")
+    model_sha = hashlib.sha256(model_path.read_bytes()).hexdigest()
+    if baseline["model_sha256"] != model_sha:
+        raise ValueError("Baseline не совпадает с сохранёнными метриками")
+
+    for mode in ("zero-shot", "few-shot"):
+        slug = mode.replace("-", "_")
+        result = read_json(DOCS / f"qwen_validation_{slug}_metrics.json")
+        if (result["mode"] != mode or result["model_revision"] != MODEL_REVISION
+                or result["canonical_input_sha256"] != hashes):
+            raise ValueError(f"Метрики Qwen {mode} относятся к другой конфигурации")
+
+
 
 
 def read_dataset(path: Path, split: str, size: int) -> list[dict]:
@@ -102,7 +144,7 @@ def read_saved(path: Path, key: str, val_by_id: dict) -> dict[str, str]:
         raise ValueError(f"{path.name}: пропущенные или повторяющиеся ID")
     by_id = {r["id"]: r for r in rows}
     if set(by_id) != set(val_by_id):
-        raise ValueError(f"{path.name}: ID не совпадают с val_final.csv")
+        raise ValueError(f"{path.name}: ID не совпадают с val.csv")
     for ident, orig in val_by_id.items():
         r = by_id[ident]
         if (any(r[k] != orig[k] for k in ("text", "group_id", "brand"))
@@ -133,6 +175,7 @@ def pipeline(ngram_range, min_df, c):
 
 
 def validate():
+    verify_context(BASE_MODEL)
     train, val = read_dataset(TRAIN, "train", 840), read_dataset(VAL, "val", 180)
     a_id, b_id = {r["id"] for r in train}, {r["id"] for r in val}
     a_groups, b_groups = {r["group_id"] for r in train}, {r["group_id"] for r in val}
@@ -152,7 +195,7 @@ def validate():
     if not PREV_STUDY.is_file():
         raise FileNotFoundError("Нет docs/baseline_hyperparameters_results.json — сначала объедините шаг 46")
     prev = json.loads(PREV_STUDY.read_text(encoding="utf-8"))
-    if prev.get("train_sha256") != digest(TRAIN) or prev.get("val_sha256") != digest(VAL):
+    if prev.get("train_canonical_sha256") != canonical_csv_sha256(TRAIN) or prev.get("val_canonical_sha256") != canonical_csv_sha256(VAL):
         raise ValueError("Данные train/val изменились после шага 46: SHA256 не совпали")
     prev_metrics = prev.get("validation_comparison", {})
     if "Baseline CV-selected (exploratory)" not in prev_metrics:
@@ -234,9 +277,10 @@ def run():
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "experiment_type": "retrospective_exploratory_after_final_test_was_seen",
         "test_used": False,
+        "csv_hash_format": "canonical_json_utf8_v1",
         "train_rows": len(train), "train_groups": len(set(groups)),
         "val_rows": len(val), "val_groups": len(set(g_val)),
-        "train_sha256": digest(TRAIN), "val_sha256": digest(VAL),
+        "train_canonical_sha256": canonical_csv_sha256(TRAIN), "val_canonical_sha256": canonical_csv_sha256(VAL),
         "python_version": platform.python_version(), "sklearn_version": sklearn.__version__,
         "cv_method": "StratifiedGroupKFold", "cv_folds": K, "seed": SEED,
         "best_trial_id": best["trial_id"],
@@ -324,7 +368,7 @@ def run():
         "1. **LinearSVC — ещё один классификатор**, а не отдельное представление текста: "
         "он использует тот же TF-IDF. Qwen относится к иной архитектуре (LLM).",
         "2. Синтетический набор не репрезентативен для реальных соцсетей; "
-        "часть меток прошла только автоматический скрининг.",
+        "все сообщения прошли ручную проверку; для 579 исходные метки были видны проверяющему.",
         "3. В validation 36 независимых исходных сценариев, а не 180 полностью независимых примеров.",
         "4. Сравнение проведено ретроспективно после знакомства с исходным test; "
         "результаты нельзя выдавать за новую независимую финальную оценку.",
@@ -335,10 +379,10 @@ def run():
         "## Воспроизводимость", "",
         "- Скрипт: `scripts/evaluate_linear_svc.py`.",
         "- Журнал CV: `docs/linear_svc_trials.csv`.",
-        "- Метрики и контрольные хеши: `docs/linear_svc_comparison_results.json`.",
+        "- Метрики и канонические SHA256 train/val: `docs/linear_svc_comparison_results.json`.",
         "- Предсказания LinearSVC на validation: `data/processed/linear_svc_val_predictions.csv`.",
         "- Исходные зафиксированные прогнозы: `data/processed/baseline_val_predictions.csv`, "
-        "`qwen_val_zero_shot_predictions.csv`, `qwen_val_few_shot_predictions.csv`.", "",
+        "`qwen_validation_zero_shot_predictions.csv`, `qwen_validation_few_shot_predictions.csv`.", "",
     ]
     REPORT.write_text("\n".join(lines), encoding="utf-8")
     print("\n=== ШАГ 47: РЕЗУЛЬТАТЫ СРАВНЕНИЯ ===")

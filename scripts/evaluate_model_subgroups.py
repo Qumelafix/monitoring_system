@@ -10,6 +10,7 @@ changes prediction CSVs, or makes new test predictions. It only reads fixed CSVs
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -25,12 +26,12 @@ SIZES = {"train": 840, "val": 180, "test": 180}
 MODELS = {
     "val": {
         "baseline": ("baseline_val_predictions.csv", "predicted_sentiment"),
-        "Qwen zero-shot": ("qwen_val_zero_shot_predictions.csv", "prediction"),
-        "Qwen few-shot": ("qwen_val_few_shot_predictions.csv", "prediction"),
+        "Qwen zero-shot": ("qwen_validation_zero_shot_predictions.csv", "prediction"),
+        "Qwen few-shot": ("qwen_validation_few_shot_predictions.csv", "prediction"),
     },
     "test": {
-        "baseline": ("baseline_test_predictions.csv", "predicted_sentiment"),
-        "Qwen few-shot": ("qwen_test_few_shot_predictions.csv", "prediction"),
+        "baseline": ("test_repeat_predictions.csv", "baseline_prediction"),
+        "Qwen few-shot": ("test_repeat_predictions.csv", "qwen_prediction"),
     },
 }
 BRANDS = ("Apple", "Samsung", "Xiaomi", "Huawei")
@@ -66,7 +67,7 @@ def group_length(text: str) -> str:
 
 def source_data():
     needed = {"id", "group_id", "brand", "text", "sentiment", "source", "review_method", "split"}
-    data = {split: load_csv(DATA / f"{split}_final.csv", needed, size)
+    data = {split: load_csv(DATA / f"{split}.csv", needed, size)
             for split, size in SIZES.items()}
     group_sets = {}
     for split, rows in data.items():
@@ -91,18 +92,19 @@ def source_data():
 
 def predictions(data):
     result = {}
-    required_base = {"id", "group_id", "brand", "text", "true_sentiment", "review_method"}
+    required_base = {"id", "group_id", "brand", "text", "true_sentiment"}
     for split, models in MODELS.items():
         result[split] = {}
         for model, (filename, pred_column) in models.items():
             source = load_csv(DATA / filename, required_base | {pred_column}, SIZES[split])
             if set(source) != set(data[split]):
-                raise ValueError(f"{filename}: ID не совпадают с {split}_final.csv")
+                raise ValueError(f"{filename}: ID не совпадают с {split}.csv")
             for ident, row in source.items():
                 original = data[split][ident]
+                if split == "val" and row.get("review_method") != original["review_method"]:
+                    raise ValueError(f"{filename}: отличается исторический review_method для {ident}")
                 for pfield, ofield in (("group_id", "group_id"), ("brand", "brand"),
-                                       ("text", "text"), ("true_sentiment", "sentiment"),
-                                       ("review_method", "review_method")):
+                                       ("text", "text"), ("true_sentiment", "sentiment")):
                     if row[pfield] != original[ofield]:
                         raise ValueError(f"{filename}: отличается {pfield} для {ident}")
                 if row[pred_column] not in LABELS:
@@ -153,7 +155,75 @@ def markdown_table(headers, items):
     return lines
 
 
+
+def canonical_csv_hash(path):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        fields = reader.fieldnames
+        rows = list(reader)
+    content = [fields, [[row[field] for field in fields] for row in rows]]
+    payload = json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def verify_context():
+    def load_json(path):
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    passport = load_json(DOCS / "dataset_passport.json")
+    baseline = load_json(DOCS / "baseline_val_metrics.json")
+    zero = load_json(DOCS / "qwen_validation_zero_shot_metrics.json")
+    few = load_json(DOCS / "qwen_validation_few_shot_metrics.json")
+    repeated = load_json(DOCS / "test_repeat_metrics.json")
+
+    hashes = {split: canonical_csv_hash(DATA / f"{split}.csv") for split in SIZES}
+    for split, value in hashes.items():
+        if value != passport["canonical_sha256"][f"{split}.csv"]:
+            raise ValueError(f"{split}.csv не совпадает с паспортом")
+    if canonical_csv_hash(DOCS / "data_review_log.csv") != passport["canonical_sha256"]["data_review_log.csv"]:
+        raise ValueError("Журнал проверки не совпадает с паспортом")
+
+    inputs = {"train": hashes["train"], "validation": hashes["val"]}
+    if baseline["canonical_input_sha256"] != inputs:
+        raise ValueError("Метрики baseline относятся к другим данным")
+
+    model_path = ROOT / "models/baseline_tfidf_lr.joblib"
+    model_sha = hashlib.sha256(model_path.read_bytes()).hexdigest()
+    if baseline["model_sha256"] != model_sha:
+        raise ValueError("Модель baseline не совпадает с её метриками")
+
+    context = repeated["context"]
+    if context["data_sha256"] != hashes or context["baseline_model_sha256"] != model_sha:
+        raise ValueError("Тестовые предсказания относятся к другим данным или baseline")
+
+    qwen_code = ROOT / "app/ml/qwen_model.py"
+    examples = DOCS / "qwen_few_shot_examples.json"
+    if hashlib.sha256(qwen_code.read_bytes()).hexdigest() != context["qwen_model_code_sha256"]:
+        raise ValueError("Код Qwen отличается от использованного в тестовой оценке")
+    if hashlib.sha256(examples.read_bytes()).hexdigest() != context["few_shot_examples_sha256"]:
+        raise ValueError("Few-shot примеры отличаются от тестовой оценки")
+
+    for name, result in (("zero-shot", zero), ("few-shot", few)):
+        if result["canonical_input_sha256"] != inputs or result["mode"] != name:
+            raise ValueError(f"Метрики {name} относятся к другим данным или режиму")
+        if result["model_revision"] != context["qwen_revision"]:
+            raise ValueError(f"Ревизия модели {name} отличается от тестовой оценки")
+
+    return {
+        "val": {
+            "baseline": baseline["metrics"],
+            "Qwen zero-shot": zero,
+            "Qwen few-shot": few,
+        },
+        "test": {
+            "baseline": repeated["baseline"],
+            "Qwen few-shot": repeated["qwen_few_shot"],
+        },
+    }
+
+
 def main():
+    references = verify_context()
     data = source_data()
     all_predictions = predictions(data)
     payload = {
@@ -167,12 +237,12 @@ def main():
     report = [
         "# Дополнительный этап 1: качество моделей по подгруппам", "",
         "**Исполнитель: ML-инженер.** Анализ только ранее зафиксированных предсказаний; ",
-        "ни модели, ни метки, ни промпты после просмотра test не менялись.", "",
+        "при подготовке этого отчёта модели не запускались; baseline была переобучена на train после предыдущего анализа test.", "",
         "Для validation сравниваются baseline, Qwen zero-shot и Qwen few-shot; ",
-        "для test — baseline и ранее выбранная Qwen few-shot. Все значения вычислены заново по CSV предсказаний.", "",
+        "для test — baseline и Qwen few-shot из повторной оценки. Test уже использовался ранее; значения вычислены по сохранённым CSV.", "",
         "## Методика", "",
         "Группы: бренд, длина (`≤80`, `81–120`, `>120` символов), имитируемый источник публикации, "
-        "статус проверки метки. Для каждого среза приведены размер, число исходных сценариев, "
+        "исторический метод первичной проверки метки. Для каждого среза приведены размер, число исходных сценариев, "
         "количество ошибок и Macro F1 / Accuracy / Macro Precision.", "",
         "**Важно:** Macro F1 для подгруппы усредняется только по классам, "
         "которые представлены *истинными* метками в этой подгруппе. "
@@ -185,6 +255,11 @@ def main():
         preds = all_predictions[split]
         all_ids = sorted(original)
         summary = {model: quality(all_ids, original, p) for model, p in preds.items()}
+        for model, actual in summary.items():
+            expected = references[split][model]
+            for key in ("accuracy", "macro_f1"):
+                if abs(actual[key] - float(expected[key])) > 0.000001:
+                    raise ValueError(f"{split} / {model}: {key} не совпадает с метриками")
         payload["datasets"][split] = {"total": len(all_ids), "overall": summary, "subgroups": {}}
         report += [f"## {split.upper()} — общая оценка", ""]
         report += markdown_table(["Модель", "n", "Групп", "Ошибок", "Macro F1", "Accuracy", "Macro Precision"], [
@@ -195,7 +270,7 @@ def main():
         print(f"{split}: " + "; ".join(f'{m} F1={s["macro_f1"]:.4f}, errors={s["errors"]}' for m, s in summary.items()))
         for dimension, heading in (("brand", "Бренд"), ("length", "Длина сообщения"),
                                    ("source", "Синтетический источник"),
-                                   ("review_method", "Статус проверки метки")):
+                                   ("review_method", "Исторический метод первичной проверки")):
             index = defaultdict(list)
             for ident in all_ids:
                 index[subgroup_key(original[ident], dimension)].append(ident)
@@ -228,9 +303,9 @@ def main():
         "а размеры отдельных подгрупп могут быть существенно меньше 180.",
         "- Подгруппы имеют разный баланс классов, поэтому их абсолютные показатели не являются чистым эффектом бренда, длины или источника.",
         "- Источники публикаций синтетические; нельзя переносить различия между платформами на реальные социальные сети.",
-        "- Статус `automatic_screening_only` не является подтверждением истинности метки. "
+        "- Поле `review_method` отражает первоначальную проверку. Все сообщения прошли ручную проверку; для 579 исходные метки были видны. "
         "Модели нельзя переоценивать из-за возможного шума разметки.",
-        "- Test уже использовался для финальной оценки. Анализ подгрупп — только объяснительный; "
+        "- Test уже использовался ранее, текущая оценка повторная. Анализ подгрупп — только описательный; "
         "не используйте его для изменения моделей, порогов и Few-shot примеров.", "",
     ]
     DOCS.mkdir(parents=True, exist_ok=True)
