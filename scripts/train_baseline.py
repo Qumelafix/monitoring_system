@@ -5,8 +5,8 @@ Run from repository root:
     python3 scripts/train_baseline.py
 
 Inputs:
-    data/processed/train_final.csv
-    data/processed/val_final.csv
+    data/processed/train.csv
+    data/processed/val.csv
 
 Outputs:
     models/baseline_tfidf_lr.joblib
@@ -14,10 +14,11 @@ Outputs:
     docs/baseline_val_report.md
     data/processed/baseline_val_predictions.csv
 
-The test_final.csv file is deliberately NOT opened or used.
+The test.csv file is deliberately NOT opened or used.
 """
 
 import csv
+import hashlib
 import json
 import re
 import sys
@@ -45,8 +46,8 @@ except ImportError as err:
         "Установите: python3 -m pip install scikit-learn joblib"
     ) from err
 
-TRAIN = Path("data/processed/train_final.csv")
-VAL = Path("data/processed/val_final.csv")
+TRAIN = Path("data/processed/train.csv")
+VAL = Path("data/processed/val.csv")
 MODEL_FILE = Path("models/baseline_tfidf_lr.joblib")
 METRICS_FILE = Path("docs/baseline_val_metrics.json")
 REPORT_FILE = Path("docs/baseline_val_report.md")
@@ -84,6 +85,16 @@ def load_final_csv(path, expected_split, expected_len):
         if not r["brand"].strip():
             raise ValueError(f"Пустой бренд у {r['id']}")
     return rows
+
+
+def canonical_content_hash(rows):
+    """Хеш заголовков и значений CSV, независимый от BOM и переносов строк."""
+    fields = list(rows[0])
+    content = [fields, [[row[field] for field in fields] for row in rows]]
+    payload = json.dumps(
+        content, ensure_ascii=False, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def main():
@@ -138,6 +149,10 @@ def main():
         "validation_file": str(VAL),
         "test_evaluated": False,
         "seed": RANDOM_SEED,
+        "canonical_input_sha256": {
+            "train": canonical_content_hash(train_rows),
+            "validation": canonical_content_hash(val_rows),
+        },
         "train_rows": len(train_rows),
         "val_rows": len(val_rows),
         "train_groups": len(train_groups),
@@ -175,7 +190,7 @@ def main():
         },
         "limitations": [
             "Данные синтетические; результат на val не показывает качество на реальных соцсетях.",
-            "Часть сообщений имеет только автоматическую проверку меток.",
+            "Часть меток подтверждена человеком при видимой исходной разметке.",
             "Выборки разделены по group_id, а не по отдельным сообщениям.",
             "Тестовая выборка не используется при обучении и подборе модели.",
         ],
@@ -186,6 +201,7 @@ def main():
     # All artifacts from the same trained model; validation predictions can be
     # reused for qualitative error analysis, never to retrain on validation.
     joblib.dump(model, MODEL_FILE)
+    metrics["model_sha256"] = hashlib.sha256(MODEL_FILE.read_bytes()).hexdigest()
     with METRICS_FILE.open("w", encoding="utf-8") as f:
         json.dump(metrics, f, ensure_ascii=False, indent=2)
         f.write("\n")
@@ -247,7 +263,7 @@ def main():
         "", "## Особенности эксперимента", "",
         "TF-IDF обучен только на train; гиперпараметры baseline заданы заранее.",
         "Разбиение выполнено по group_id, чтобы исключить пересечение вариантов одного сценария.",
-        "Датасет синтетический; часть вариантов имеет лишь автоматическую проверку, "
+        "Датасет синтетический; часть меток подтверждена при видимой исходной разметке, "
         "поэтому абсолютные метрики могут быть оптимистичными или шумными.",
         "", "## Файлы", "",
         f"Модель: `{MODEL_FILE}`. Метрики: `{METRICS_FILE}`. "

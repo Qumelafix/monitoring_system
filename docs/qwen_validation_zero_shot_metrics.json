@@ -1,0 +1,83 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "canonical_input_sha256": {
+    "train": "9dca57174c52c4a44bebfd87dd3bcafb9e35da2ae53df1803cf128834f38a6ba",
+    "validation": "174ef3368f6e84ef921abe67d2cb7206472e91b351bcc003aa9d6c8b2c83d014"
+  },
+  "mode": "zero-shot",
+  "dataset": "val.csv",
+  "pilot": false,
+  "total_rows": 180,
+  "correct": 155,
+  "accuracy": 0.861111,
+  "macro_precision": 0.883552,
+  "macro_recall": 0.859413,
+  "macro_f1": 0.858449,
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "confusion_matrix": [
+    [
+      55,
+      1,
+      4
+    ],
+    [
+      3,
+      40,
+      16
+    ],
+    [
+      0,
+      1,
+      60
+    ]
+  ],
+  "per_class": {
+    "negative": {
+      "precision": 0.9482758620689655,
+      "recall": 0.9166666666666666,
+      "f1-score": 0.9322033898305084,
+      "support": 60.0
+    },
+    "neutral": {
+      "precision": 0.9523809523809523,
+      "recall": 0.6779661016949152,
+      "f1-score": 0.7920792079207921,
+      "support": 59.0
+    },
+    "positive": {
+      "precision": 0.75,
+      "recall": 0.9836065573770492,
+      "f1-score": 0.851063829787234,
+      "support": 61.0
+    },
+    "accuracy": 0.8611111111111112,
+    "macro avg": {
+      "precision": 0.883552271483306,
+      "recall": 0.8594131085795436,
+      "f1-score": 0.8584488091795115,
+      "support": 180.0
+    },
+    "weighted avg": {
+      "precision": 0.8824279328589673,
+      "recall": 0.8611111111111112,
+      "f1-score": 0.8587765015232139,
+      "support": 180.0
+    }
+  },
+  "prediction_counts": {
+    "negative": 58,
+    "positive": 80,
+    "neutral": 42
+  },
+  "total_inference_seconds": 39.26,
+  "evaluation_utc": "2026-12-22T23:05:12.808779+00:00",
+  "notes": [
+    "В текущем запуске используется validation; тест ранее применялся в других экспериментах.",
+    "Синтетические данные; 579 сообщений подтверждены вручную при видимых исходных метках."
+  ]
+}

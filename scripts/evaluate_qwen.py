@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Оценка существующей Qwen2.5-1.5B-Instruct на val_final.csv.
+"""Оценка существующей Qwen2.5-1.5B-Instruct на val.csv.
 
-- train_final.csv используется ТОЛЬКО для few-shot примеров.
-- test_final.csv никогда не открывается.
+- train.csv используется ТОЛЬКО для few-shot примеров.
+- test.csv никогда не открывается.
 - После каждого ответа сохраняется checkpoint CSV; при повторе готовые строки пропускаются.
 - Два режима запускаются отдельно, чтобы не загружать модель дважды.
 """
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 import sys
@@ -18,8 +19,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TRAIN = ROOT / "data/processed/train_final.csv"
-VAL = ROOT / "data/processed/val_final.csv"
+TRAIN = ROOT / "data/processed/train.csv"
+VAL = ROOT / "data/processed/val.csv"
 OUT_DIR = ROOT / "data/processed"
 DOCS = ROOT / "docs"
 LABELS = ("negative", "neutral", "positive")
@@ -110,7 +111,17 @@ def prepare_rows(val, checkpoint):
     return rows
 
 
-def score_and_save(rows, mode, name, pilot):
+def canonical_content_hash(rows):
+    """Хеш заголовков и значений CSV без зависимости от BOM и переносов строк."""
+    fields = list(rows[0])
+    content = [fields, [[row[field] for field in fields] for row in rows]]
+    payload = json.dumps(
+        content, ensure_ascii=False, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def score_and_save(rows, mode, name, pilot, input_hashes):
     from sklearn.metrics import (accuracy_score, classification_report,
                                  confusion_matrix, precision_score, recall_score,
                                  f1_score)
@@ -119,13 +130,25 @@ def score_and_save(rows, mode, name, pilot):
         print(f"\nЗавершено не полностью: {len(invalid)} из {len(rows)} записей без допустимого ответа.")
         print("Повтори ту же команду: успешные ответы сохранятся, ошибки будут повторены.")
         return
+    current_hashes = {
+        "train": canonical_content_hash(read_csv(TRAIN)),
+        "validation": canonical_content_hash(read_csv(VAL)),
+    }
+    if current_hashes != input_hashes:
+        raise ValueError("Входные данные изменились во время оценки.")
+
+    sys.path.insert(0, str(ROOT))
+    from app.ml.qwen_model import MODEL_REVISION
+
     true = [r["true_sentiment"] for r in rows]
     pred = [r["prediction"] for r in rows]
     cm = confusion_matrix(true, pred, labels=LABELS)
     metrics = {
         "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "model_revision": MODEL_REVISION,
+        "canonical_input_sha256": input_hashes,
         "mode": mode,
-        "dataset": "val_final.csv",
+        "dataset": "val.csv",
         "pilot": pilot,
         "total_rows": len(rows),
         "correct": sum(a == b for a, b in zip(true, pred)),
@@ -143,8 +166,8 @@ def score_and_save(rows, mode, name, pilot):
         "prediction_counts": dict(Counter(pred)),
         "total_inference_seconds": round(sum(float(r["elapsed_seconds"] or 0) for r in rows), 2),
         "evaluation_utc": datetime.now(timezone.utc).isoformat(),
-        "notes": ["Оценка только на validation, test не использовался.",
-                  "Синтетические данные; 579 вариантов полного набора имеют только автоскрининг."]
+        "notes": ["В текущем запуске используется validation; тест ранее применялся в других экспериментах.",
+                  "Синтетические данные; 579 сообщений подтверждены вручную при видимых исходных метках."]
     }
     atomic_json(DOCS / f"{name}_metrics.json", metrics)
     report = [f"# Qwen2.5-1.5B-Instruct — {mode} ({'pilot' if pilot else 'validation'})",
@@ -161,9 +184,9 @@ def score_and_save(rows, mode, name, pilot):
     for label, matrix_row in zip(LABELS, cm):
         report.append(f"| {label} | " + " | ".join(map(str, matrix_row)) + " |")
     report += ["", "## Ограничения", "",
-               "Метки синтетических сообщений частично получены автоматическим скринингом.",
-               "При few-shot примеры взяты только из train_final.csv.",
-               "Валидация не является финальной оценкой; test не использовался.", ""]
+               "Данные синтетические; часть меток подтверждена человеком при видимой исходной разметке.",
+               "При few-shot примеры взяты только из train.csv.",
+               "Оценка на validation; тест в этом запуске не читается и ранее уже использовался.", ""]
     (DOCS / f"{name}_report.md").write_text("\n".join(report), encoding="utf-8")
     print(f"\n=== QWEN {mode.upper()} — {'PILOT' if pilot else 'VALIDATION'} ===")
     print(f"Accuracy:        {metrics['accuracy']:.4f}")
@@ -185,12 +208,21 @@ def main():
         parser.error("--limit должен быть между 1 и 180")
     train = read_csv(TRAIN)
     val = read_csv(VAL)
+    input_hashes = {
+        "train": canonical_content_hash(train),
+        "validation": canonical_content_hash(val),
+    }
     if len(val) != 180:
         raise ValueError(f"Ожидалось 180 сообщений в validation, получено {len(val)}")
     overlap = {r["group_id"] for r in train} & {r["group_id"] for r in val}
     if overlap:
         raise ValueError(f"Утечка групп train/val: {len(overlap)}")
     examples = choose_examples(train, val)
+    frozen_path = DOCS / "qwen_few_shot_examples.json"
+    frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
+
+    if examples != frozen:
+        raise ValueError("Few-shot примеры отличаются от зафиксированных.")
     print(f"Train: {len(train)}, validation: {len(val)}, пересечение групп: 0")
     print("Few-shot примеры ТОЛЬКО из train:")
     for e in examples:
@@ -201,7 +233,7 @@ def main():
     selected = val[:args.limit] if args.limit is not None else val
     pilot = args.limit is not None
     slug = args.mode.replace("-", "_")
-    name = f"qwen_val_{slug}" + (f"_pilot_{args.limit}" if pilot else "")
+    name = f"qwen_validation_{slug}" + (f"_pilot_{args.limit}" if pilot else "")
     checkpoint = OUT_DIR / f"{name}_predictions.csv"
     rows = prepare_rows(selected, checkpoint)
     pending = [r for r in rows if r["prediction"] not in LABELS]
@@ -211,8 +243,6 @@ def main():
         import app.ml.qwen_model as qwen_module
         # Заменяем демонстрационные примеры из исходного модуля на 6 обучающих.
         qwen_module.EXAMPLES = [(e["brand"], e["text"], e["sentiment"]) for e in examples]
-        if args.mode == "few-shot":
-            atomic_json(DOCS / "qwen_few_shot_examples.json", examples)
         model = qwen_module.QwenClassifier()
         for i, row in enumerate(rows, 1):
             if row["prediction"] in LABELS:
@@ -234,7 +264,7 @@ def main():
             verdict = row["prediction"] or "ERROR"
             print(f"[{i:3d}/{len(rows)}] {row['id']}: {verdict}, эталон={row['true_sentiment']}, "
                   f"{row['elapsed_seconds']} с", flush=True)
-    score_and_save(rows, args.mode, name, pilot)
+    score_and_save(rows, args.mode, name, pilot, input_hashes)
     print(f"Предсказания: {checkpoint.relative_to(ROOT)}")
 
 

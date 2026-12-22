@@ -1,0 +1,153 @@
+{
+  "scope": "повторная описательная оценка на ранее использовавшейся тестовой выборке",
+  "created_at_utc": "2026-12-22T23:12:10.476439+00:00",
+  "rows": 180,
+  "groups": 36,
+  "context": {
+    "data_sha256": {
+      "train": "9dca57174c52c4a44bebfd87dd3bcafb9e35da2ae53df1803cf128834f38a6ba",
+      "val": "174ef3368f6e84ef921abe67d2cb7206472e91b351bcc003aa9d6c8b2c83d014",
+      "test": "8477e06bf716dbbaa8f833dabd775b3afd4bd159d4e72af1cb7ca8965cf690e3"
+    },
+    "baseline_model_sha256": "c9b564c8714edfecc9ccbe7d576e4fd395a5d5f2b4b2adf2a49aa40f34fca6b2",
+    "few_shot_examples_sha256": "9aaadbd12ed838caf4f47e6fa3c4e7bd3068581ae4c1caecf9e35e935a07a770",
+    "qwen_model_code_sha256": "6fac2be5d74b09fe87e8c7ebfdf2d1cd3bd208ad7cba4b4730bd2abb8ded5803",
+    "qwen_model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "qwen_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "device": "mps",
+    "python": "3.13.0",
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "scikit_learn": "1.10.0",
+    "joblib": "1.6.0"
+  },
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "baseline": {
+    "accuracy": 0.9222222222222223,
+    "macro_precision": 0.9229143492769745,
+    "macro_recall": 0.9229143492769745,
+    "macro_f1": 0.9229143492769745,
+    "errors": 14,
+    "confusion_matrix": [
+      [
+        54,
+        2,
+        4
+      ],
+      [
+        0,
+        56,
+        2
+      ],
+      [
+        6,
+        0,
+        56
+      ]
+    ],
+    "per_class": {
+      "negative": {
+        "precision": 0.9,
+        "recall": 0.9,
+        "f1-score": 0.9,
+        "support": 60.0
+      },
+      "neutral": {
+        "precision": 0.9655172413793104,
+        "recall": 0.9655172413793104,
+        "f1-score": 0.9655172413793104,
+        "support": 58.0
+      },
+      "positive": {
+        "precision": 0.9032258064516129,
+        "recall": 0.9032258064516129,
+        "f1-score": 0.9032258064516129,
+        "support": 62.0
+      },
+      "accuracy": 0.9222222222222223,
+      "macro avg": {
+        "precision": 0.9229143492769745,
+        "recall": 0.9229143492769745,
+        "f1-score": 0.9229143492769745,
+        "support": 180.0
+      },
+      "weighted avg": {
+        "precision": 0.9222222222222223,
+        "recall": 0.9222222222222223,
+        "f1-score": 0.9222222222222223,
+        "support": 180.0
+      }
+    }
+  },
+  "qwen_few_shot": {
+    "accuracy": 0.8888888888888888,
+    "macro_precision": 0.8930064188684878,
+    "macro_recall": 0.8899147200593251,
+    "macro_f1": 0.8895562971202571,
+    "errors": 20,
+    "confusion_matrix": [
+      [
+        54,
+        3,
+        3
+      ],
+      [
+        1,
+        54,
+        3
+      ],
+      [
+        1,
+        9,
+        52
+      ]
+    ],
+    "per_class": {
+      "negative": {
+        "precision": 0.9642857142857143,
+        "recall": 0.9,
+        "f1-score": 0.9310344827586207,
+        "support": 60.0
+      },
+      "neutral": {
+        "precision": 0.8181818181818182,
+        "recall": 0.9310344827586207,
+        "f1-score": 0.8709677419354839,
+        "support": 58.0
+      },
+      "positive": {
+        "precision": 0.896551724137931,
+        "recall": 0.8387096774193549,
+        "f1-score": 0.8666666666666667,
+        "support": 62.0
+      },
+      "accuracy": 0.8888888888888888,
+      "macro avg": {
+        "precision": 0.8930064188684878,
+        "recall": 0.8899147200593251,
+        "f1-score": 0.8895562971202571,
+        "support": 180.0
+      },
+      "weighted avg": {
+        "precision": 0.8938771956013336,
+        "recall": 0.8888888888888888,
+        "f1-score": 0.8895085073950479,
+        "support": 180.0
+      }
+    }
+  },
+  "paired": {
+    "qwen_fixed": 9,
+    "qwen_new_errors": 15,
+    "common_errors": 5
+  },
+  "limitations": [
+    "Тест уже использовался; повторная оценка не является новой независимой проверкой.",
+    "Датасет синтетический; сообщения в одной группе зависимы.",
+    "Часть ручной проверки выполнена при видимых исходных метках."
+  ]
+}
