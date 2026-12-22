@@ -1,0 +1,62 @@
+{
+  "created_utc": "2026-12-22T21:05:17.082717+00:00",
+  "scope": "дополнительная синтетическая выборка; описательная оценка",
+  "rows": 48,
+  "dataset_sha256": "83cda27783deb22504e997307ddb3326d9a9c1c12b448118e082709a89a88221",
+  "baseline_sha256": "f7844472aeea2de4e7097537924d9c0404b3f06a7da319d77d86f6383d40375f",
+  "adapter_sha256": "ef9fc236ba75a997246f4634517859e89495dc24ee4c83c1f43a1884dd45da46",
+  "examples_sha256": "9aaadbd12ed838caf4f47e6fa3c4e7bd3068581ae4c1caecf9e35e935a07a770",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "не зафиксирована",
+  "device": "mps",
+  "torch": "2.16.0",
+  "transformers": "5.27.1",
+  "peft": "0.22.0",
+  "metrics": {
+    "baseline": {
+      "accuracy": 0.8333333333333334,
+      "macro_precision": 0.8330827067669174,
+      "macro_recall": 0.8333333333333334,
+      "macro_f1": 0.8294930875576038,
+      "errors": 8
+    },
+    "qwen_zero_shot": {
+      "accuracy": 0.9583333333333334,
+      "macro_precision": 0.9607843137254902,
+      "macro_recall": 0.9583333333333334,
+      "macro_f1": 0.9575757575757576,
+      "errors": 2
+    },
+    "qwen_few_shot": {
+      "accuracy": 0.8958333333333334,
+      "macro_precision": 0.9125,
+      "macro_recall": 0.8958333333333334,
+      "macro_f1": 0.894510582010582,
+      "errors": 5
+    },
+    "qwen_same_prompt": {
+      "accuracy": 0.7291666666666666,
+      "macro_precision": 0.834920634920635,
+      "macro_recall": 0.7291666666666666,
+      "macro_f1": 0.7022296699716054,
+      "errors": 13
+    },
+    "qwen_lora": {
+      "accuracy": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "errors": 0
+    }
+  },
+  "paired_comparison": {
+    "fixed_by_lora": 13,
+    "new_lora_errors": 0,
+    "common_errors": 0
+  },
+  "limitations": [
+    "Синтетические тексты созданы после просмотра предыдущих ошибок; оценка не является строго независимой.",
+    "Предлагаемые метки были видны при проверке человеком.",
+    "Малая выборка из 48 сообщений; не репрезентирует реальные соцсети."
+  ]
+}
