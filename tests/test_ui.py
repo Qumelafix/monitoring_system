@@ -58,6 +58,15 @@ class TestStreamlitApp(unittest.TestCase):
         self.assertTrue(any("Негативная" in e.value for e in at.error))
         self.assertEqual(len(at.metric), 0)
 
+    def test_qwen_result_with_uncalibrated_score(self):
+        post = mock.Mock(return_value=fake_response(200, {
+            "brand": "Apple", "sentiment": "negative", "model": "qwen",
+            "mode": "few-shot", "confidence": 0.75,
+        }))
+        at = self.run_app(post, "Ужасно", model_index=1, mode_index=1)
+        self.assertEqual(at.metric[0].value, "75.00%")
+        self.assertTrue(any("не откалибрована" in c.value for c in at.caption))
+
     def test_api_unavailable(self):
         post = mock.Mock(side_effect=requests.exceptions.ConnectionError())
         at = self.run_app(post, "Текст")
