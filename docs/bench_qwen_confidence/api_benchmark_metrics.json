@@ -1,0 +1,96 @@
+{
+  "created_at": "2026-12-22T22:06:38+00:00",
+  "git_commit": "de32b05ae8072bd1fbf01df1f2eaadf1532885da",
+  "url": "http://127.0.0.1:8000",
+  "platform": "macOS-15.4.1-arm64-arm-64bit-Mach-O",
+  "cpu": "arm",
+  "cpu_count": 8,
+  "ram_gib": 16.0,
+  "python": "3.13.0",
+  "server_workers": 1,
+  "health_before": {
+    "status": "ok",
+    "models": {
+      "baseline": "loaded",
+      "qwen": "loaded"
+    }
+  },
+  "message_ids": [
+    "S038_V0",
+    "S039_V0",
+    "S004_V0",
+    "S005_V0",
+    "S007_V0",
+    "S009_V0",
+    "S010_V0",
+    "S046_V0",
+    "S014_V0",
+    "S015_V0",
+    "S017_V0",
+    "S018_V0",
+    "S019_V0",
+    "S055_V0",
+    "S023_V0",
+    "S024_V0",
+    "S026_V0",
+    "S027_V0",
+    "S029_V0",
+    "S030_V0",
+    "S032_V0",
+    "S068_V0",
+    "S035_V0",
+    "S070_V0"
+  ],
+  "warmup_requests_per_scenario": 2,
+  "idle_after": {},
+  "phases": [
+    {
+      "scenario": "qwen-zero-shot",
+      "concurrency": 1,
+      "requests": 24,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 18.634,
+      "throughput_rps": 1.288,
+      "latency": {
+        "n": 24,
+        "mean_ms": 776.41,
+        "p50_ms": 763.27,
+        "p95_ms": 819.26,
+        "max_ms": 866.2
+      },
+      "resources": {},
+      "server_processing": {
+        "n": 24,
+        "mean_ms": 775.04,
+        "p50_ms": 761.87,
+        "p95_ms": 817.99,
+        "max_ms": 864.62
+      }
+    },
+    {
+      "scenario": "qwen-few-shot",
+      "concurrency": 1,
+      "requests": 24,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_s": 40.769,
+      "throughput_rps": 0.589,
+      "latency": {
+        "n": 24,
+        "mean_ms": 1698.69,
+        "p50_ms": 1702.64,
+        "p95_ms": 1705.28,
+        "max_ms": 1752.13
+      },
+      "resources": {},
+      "server_processing": {
+        "n": 24,
+        "mean_ms": 1697.38,
+        "p50_ms": 1701.39,
+        "p95_ms": 1704.04,
+        "max_ms": 1750.81
+      }
+    }
+  ]
+}
