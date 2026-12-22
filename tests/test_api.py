@@ -36,13 +36,13 @@ class FakeService:
         self.calls.append(("baseline", text))
         return "positive", 0.87
 
-    def predict_qwen(self, text, brand, mode):
+    def predict_qwen_with_confidence(self, text, brand, mode):
         self.calls.append(("qwen", text, brand, mode))
         if self.fail_qwen_load:
             raise ModelUnavailableError("qwen")
         if self.qwen_bad_output:
             raise ModelOutputError("qwen")
-        return "negative"
+        return "negative", 0.75
 
 
 class TestPredictApi(unittest.TestCase):
@@ -87,7 +87,7 @@ class TestPredictApi(unittest.TestCase):
                 body = response.json()
                 self.assertEqual(body["mode"], mode)
                 self.assertEqual(body["sentiment"], "negative")
-                self.assertIsNone(body["confidence"])
+                self.assertAlmostEqual(body["confidence"], 0.75)
                 self.assertEqual(self.service.calls[-1], ("qwen", "Плохо", "Xiaomi", mode))
 
     def test_text_is_stripped(self):
@@ -186,6 +186,30 @@ class FakeQwen:
 
 
 class TestModelService(unittest.TestCase):
+
+    def test_qwen_confidence_service_uses_generated_label(self):
+        service = ModelService()
+        service._qwen = FakeQwen()
+        scores = {"positive": 0.1, "neutral": 0.8, "negative": 0.1}
+        with mock.patch(
+            "app.ml.qwen_confidence.predict_with_confidence",
+            return_value=("neutral", 0.8, scores),
+        ) as predict:
+            self.assertEqual(
+                service.predict_qwen_with_confidence("Текст", "Apple", "few-shot"),
+                ("neutral", 0.8),
+            )
+            predict.assert_called_once_with(service._qwen, "Текст", "Apple", "few-shot")
+
+    def test_qwen_confidence_error_reported(self):
+        service = ModelService()
+        service._qwen = FakeQwen()
+        with mock.patch(
+            "app.ml.qwen_confidence.predict_with_confidence",
+            side_effect=ValueError("invalid score"),
+        ):
+            with self.assertRaises(ModelOutputError):
+                service.predict_qwen_with_confidence("Текст", "Apple", "zero-shot")
 
     def test_few_shot_examples_fixed_order(self):
         raw = json.loads(Path(FEW_SHOT_PATH).read_text(encoding="utf-8"))
