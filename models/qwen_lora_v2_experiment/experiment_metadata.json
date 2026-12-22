@@ -1,0 +1,23 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "train_file": "data/processed/train_v2.csv",
+  "train_sha256": "dcf75772b6f0768b3ff8e745ddf29e87e74583aeb17566cdea85ee726f68bc40",
+  "rows": 840,
+  "seed": 42,
+  "epochs": 1,
+  "learning_rate": 0.0001,
+  "lora_r": 4,
+  "lora_alpha": 8,
+  "lora_dropout": 0.05,
+  "target_modules": [
+    "q_proj",
+    "v_proj"
+  ],
+  "device": "mps",
+  "torch": "2.16.0",
+  "transformers": "5.27.1",
+  "peft": "0.22.0",
+  "mean_train_loss": 0.056626527899585374,
+  "created_utc": "2026-12-22T20:31:40.080596+00:00",
+  "test_used": false
+}
