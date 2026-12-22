@@ -1,5 +1,0 @@
--r requirements.txt
-
-# Дополнительные зависимости эксперимента с Qwen LoRA
-peft==0.22.0
-accelerate==1.16.0
