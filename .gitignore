@@ -22,3 +22,6 @@ __pycache__/
 *.gguf
 *.pt
 *.pth
+
+# Request logs of the API
+logs/

@@ -1,0 +1,36 @@
+# Запуск всей системы одной командой:  docker compose up --build
+# API:  http://localhost:8000/docs     UI:  http://localhost:8501
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    image: monitoring-system-api
+    ports:
+      - "8000:8000"
+    environment:
+      QWEN_PRELOAD: "${QWEN_PRELOAD:-0}"
+      REQUEST_LOG_TEXT: "${REQUEST_LOG_TEXT:-0}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+    volumes:
+      - hf-cache:/cache/huggingface   # веса Qwen скачиваются один раз и переживают перезапуск
+      - ./logs:/app/logs              # журнал запросов requests.jsonl доступен на хосте
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/ui.Dockerfile
+    image: monitoring-system-ui
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: http://api:8000
+      API_TIMEOUT: "${API_TIMEOUT:-300}"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  hf-cache:
