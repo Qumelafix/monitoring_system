@@ -41,3 +41,19 @@ Qwen2.5-1.5B-Instruct дообучена методом LoRA на train_v2:
 - Адаптер и параметры: models/qwen_lora_v2_experiment/.
 - Предсказания LoRA: data/processed/qwen_lora_v2_val_predictions.csv.
 - Парное сравнение: data/processed/qwen_same_prompt_val_predictions.csv.
+
+## Установка зависимостей и запуск
+
+Из корня проекта в активированном виртуальном окружении:
+
+    python -m pip install -r requirements-lora.txt
+    python scripts/evaluate_qwen_lora.py --check
+    python scripts/evaluate_qwen_lora.py --run
+
+Оценка создаёт отдельные CSV и JSON. Если эти файлы уже существуют,
+скрипт остановится. Перед повторным запуском их необходимо переименовать
+или перенести.
+
+Для повторного обучения используется `scripts/train_qwen_lora.py`.
+Скрипт не перезаписывает существующую папку адаптера. Перед новым
+экспериментом её необходимо переименовать или перенести.
