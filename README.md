@@ -45,7 +45,7 @@ Apple, Samsung, Xiaomi, Huawei.
 ## Запуск
 
 Все команды выполняются **из корня репозитория**. Система целиком проверена на Python 3.12 (Windows, CPU)
-и в Docker (Linux, baseline). На macOS (Python 3.13, Apple M1 Pro) проверены только сами модели, без API и интерфейса.
+и в Docker (Linux, baseline). На macOS (Python 3.13, Apple M1 Pro) проверены модели, API с помощью smoke-теста и четыре сценария интерфейса Streamlit.
 
 ### Быстрый старт на Mac (Apple Silicon)
 
