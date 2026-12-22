@@ -1,0 +1,48 @@
+{
+  "version": "v2",
+  "base_version": "v1",
+  "audit_date": "2026-12-22",
+  "manual_review_type": "confirmation with original sentiment visible (not blind annotation)",
+  "source_dataset": "synthetic Russian-language social network posts; not collected from real users",
+  "records": 1200,
+  "scenarios": 240,
+  "records_per_scenario": 5,
+  "split_counts": {
+    "val": 180,
+    "train": 840,
+    "test": 180
+  },
+  "sentiment_counts": {
+    "negative": 400,
+    "neutral": 390,
+    "positive": 410
+  },
+  "prior_human_review_count": 621,
+  "newly_manually_confirmed_count": 579,
+  "newly_confirmed_split_counts": {
+    "train": 409,
+    "val": 88,
+    "test": 82
+  },
+  "newly_changed_labels": 0,
+  "newly_changed_texts": 2,
+  "changed_text_ids": [
+    "S081_V4",
+    "S083_V2"
+  ],
+  "historical_review_method_preserved": true,
+  "audit_log": "docs/data_audit_v2_review_log.csv",
+  "v1_sha256": {
+    "all": "844601b47770ddf2515967345a3f78518f769f3cdedfd340cb0761c0d2d8df60",
+    "train": "83e91d19b6c94aa306f77d9a93e5456dd86410fe848dfea31d92eb533a9902ff",
+    "val": "04baea2a69d306df7af0601ab38e8620a183dee542813abb67da472bebe3bb59",
+    "test": "983fd9f7d1c4a4c9353a20459af0329426bce4641a5e352d1ff5a71c73d6a65d"
+  },
+  "v2_sha256": {
+    "all": "89e84643527518861fcd03f934ce0ffc467759eb115196d8b37cfa3e4d4813af",
+    "train": "25b9cc1829187b5d7941e7c51b3e4f1765ba599b5e32af9c30169e638b91d25a",
+    "val": "3a13197d0b07cd97a4b6bba0e8921cfe4d9fb3c89b01b5b817b6871c913dd387",
+    "test": "983fd9f7d1c4a4c9353a20459af0329426bce4641a5e352d1ff5a71c73d6a65d"
+  },
+  "note": "Previously published ML results belong to v1; v2 has not been used for retraining or re-evaluation."
+}
