@@ -44,8 +44,34 @@ Apple, Samsung, Xiaomi, Huawei.
 
 ## Запуск
 
-Все команды выполняются **из корня репозитория**. Проверено на Python 3.12 (Windows, CPU)
-и Python 3.13 (macOS, Apple M1 Pro, MPS).
+Все команды выполняются **из корня репозитория**. Система целиком проверена на Python 3.12 (Windows, CPU)
+и в Docker (Linux, baseline). На macOS (Python 3.13, Apple M1 Pro) проверены только сами модели, без API и интерфейса.
+
+### Быстрый старт на Mac (Apple Silicon)
+
+Нужны Python 3.12 или новее (`python3 --version`), около 3,5 ГБ свободной памяти и интернет для первой загрузки Qwen (~3 ГБ).
+На Mac с процессором Intel может не найтись подходящая сборка PyTorch.
+
+Терминал 1 — установка и сервер:
+
+```bash
+git clone https://github.com/Qumelafix/monitoring_system.git
+cd monitoring_system
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+QWEN_PRELOAD=1 python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Дождитесь строки `Application startup complete`. Терминал 2 — интерфейс, из той же папки `monitoring_system`:
+
+```bash
+source .venv/bin/activate
+python -m streamlit run app/ui/streamlit_app.py
+```
+
+Откроется http://localhost:8501. Остановка — `Ctrl+C` в обоих терминалах. При повторном запуске
+в терминале 1 нужны только `source .venv/bin/activate` и последняя команда.
 
 ### 1. Виртуальное окружение и зависимости
 
@@ -76,10 +102,12 @@ python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000
   `QWEN_PRELOAD=1` (`QWEN_PRELOAD=1 python -m uvicorn ...` или `$env:QWEN_PRELOAD=1` в PowerShell).
 - При первом обращении веса `Qwen/Qwen2.5-1.5B-Instruct` (~3 ГБ) скачиваются с Hugging Face в
   `~/.cache/huggingface`; нужен интернет; процесс API с Qwen занимает ~6,5 ГБ памяти на CPU (float32) и ~3,5 ГБ на MPS (float16). На Apple Silicon используется MPS,
-  на остальных устройствах — CPU: ответ Qwen на CPU заметно медленнее (см. раздел «Производительность»).
+  на остальных устройствах — CPU: ответ Qwen на CPU заметно медленнее (см. `docs/api_performance_report.md`).
 - Документация API: http://127.0.0.1:8000/docs (Swagger UI), http://127.0.0.1:8000/openapi.json.
 
 ### 3. Запуск веб-интерфейса (терминал 2)
+
+В новом терминале снова активируйте окружение (шаг 1), затем:
 
 ```bash
 python -m streamlit run app/ui/streamlit_app.py
