@@ -1,0 +1,111 @@
+{
+  "rows": 1200,
+  "groups": 240,
+  "sentiment_distribution": {
+    "negative": 400,
+    "neutral": 390,
+    "positive": 410
+  },
+  "brand_sentiment_distribution": {
+    "Apple": {
+      "negative": 100,
+      "neutral": 96,
+      "positive": 104
+    },
+    "Samsung": {
+      "negative": 100,
+      "neutral": 98,
+      "positive": 102
+    },
+    "Xiaomi": {
+      "negative": 100,
+      "neutral": 96,
+      "positive": 104
+    },
+    "Huawei": {
+      "negative": 100,
+      "neutral": 100,
+      "positive": 100
+    }
+  },
+  "source_distribution": {
+    "Pikabu": 221,
+    "Telegram": 265,
+    "VK": 238,
+    "X": 249,
+    "YouTube": 227
+  },
+  "historical_review_method_distribution": {
+    "human_reviewed_seed": 240,
+    "automatic_screening_only": 579,
+    "human_reviewed_variant": 381
+  },
+  "human_review_confirmed_via_log": 579,
+  "total_human_reviewed": 1200,
+  "audit_visible_original_labels": true,
+  "audit_changed_labels": 0,
+  "audit_text_corrected_ids": [
+    "S081_V4",
+    "S083_V2"
+  ],
+  "unique_texts_corrected_across_recorded_reviews": 251,
+  "initial_label_corrections": 10,
+  "missing_required_values": 0,
+  "exact_normalized_duplicates": 0,
+  "punctuation_insensitive_duplicate_pairs": [],
+  "without_literal_brand": [
+    "S073_V0",
+    "S074_V0",
+    "S084_V0"
+  ],
+  "text_length_chars": {
+    "min": 50,
+    "max": 206,
+    "mean": 104.6,
+    "median": 105.0,
+    "p05": 71.0,
+    "p95": 138.0
+  },
+  "text_length_words": {
+    "min": 6,
+    "max": 28,
+    "mean": 15.4,
+    "median": 15.0
+  },
+  "splits": {
+    "train": {
+      "rows": 840,
+      "groups": 168,
+      "sentiment_distribution": {
+        "negative": 280,
+        "neutral": 273,
+        "positive": 287
+      }
+    },
+    "val": {
+      "rows": 180,
+      "groups": 36,
+      "sentiment_distribution": {
+        "negative": 60,
+        "neutral": 59,
+        "positive": 61
+      }
+    },
+    "test": {
+      "rows": 180,
+      "groups": 36,
+      "sentiment_distribution": {
+        "negative": 60,
+        "neutral": 58,
+        "positive": 62
+      }
+    }
+  },
+  "group_overlap": false,
+  "synthetic": true,
+  "charts": [
+    "docs/figures/dataset_sentiment.png",
+    "docs/figures/dataset_brand_sentiment.png",
+    "docs/figures/dataset_text_lengths.png"
+  ]
+}

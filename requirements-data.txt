@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Построение графиков EDA
+matplotlib==3.11.2
