@@ -44,5 +44,5 @@
     "val": "3a13197d0b07cd97a4b6bba0e8921cfe4d9fb3c89b01b5b817b6871c913dd387",
     "test": "983fd9f7d1c4a4c9353a20459af0329426bce4641a5e352d1ff5a71c73d6a65d"
   },
-  "note": "Previously published ML results belong to v1; v2 has not been used for retraining or re-evaluation."
+  "note": "Previously published final test results belong to v1. A later exploratory sensitivity analysis used train and validation v2; see docs/v2_sensitivity_report.md."
 }
