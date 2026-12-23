@@ -1,7 +1,12 @@
 {
   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "canonical_input_sha256": {
+    "train": "9dca57174c52c4a44bebfd87dd3bcafb9e35da2ae53df1803cf128834f38a6ba",
+    "validation": "174ef3368f6e84ef921abe67d2cb7206472e91b351bcc003aa9d6c8b2c83d014"
+  },
   "mode": "few-shot",
-  "dataset": "val_final.csv",
+  "dataset": "val.csv",
   "pilot": false,
   "total_rows": 180,
   "correct": 165,
@@ -69,10 +74,10 @@
     "positive": 65,
     "neutral": 57
   },
-  "total_inference_seconds": 76.73,
-  "evaluation_utc": "2026-12-20T01:14:51.182979+00:00",
+  "total_inference_seconds": 77.85,
+  "evaluation_utc": "2026-12-22T23:06:41.236394+00:00",
   "notes": [
-    "Оценка только на validation, test не использовался.",
-    "Синтетические данные; 579 вариантов полного набора имеют только автоскрининг."
+    "В текущем запуске используется validation; тест ранее применялся в других экспериментах.",
+    "Синтетические данные; 579 сообщений подтверждены вручную при видимых исходных метках."
   ]
 }

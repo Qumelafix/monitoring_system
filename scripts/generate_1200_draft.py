@@ -1,7 +1,7 @@
 """Create a *draft* of synthetic Russian brand reviews via local Ollama.
 
 Input:  240 approved scenarios from data/raw/scenario_catalog.csv
-Output: data/raw/synthetic_brand_reviews_draft_v2.csv (5 rows per scenario)
+Output: data/raw/synthetic_brand_reviews_draft.csv (5 rows per scenario)
 
 Run a 4-scenario pilot: python3 scripts/generate_1200_draft.py --limit 4
 Resume to full draft:   python3 scripts/generate_1200_draft.py --all
@@ -25,7 +25,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 CATALOG = Path('data/raw/scenario_catalog.csv')
-OUTPUT = Path('data/raw/synthetic_brand_reviews_draft_v2.csv')
+OUTPUT = Path('data/raw/synthetic_brand_reviews_draft.csv')
 MODEL = 'gemma3:4b'  # NOT Qwen: Qwen is the evaluated model in the coursework
 OLLAMA_URL = 'http://127.0.0.1:11434'
 RANDOM_SEED = 42

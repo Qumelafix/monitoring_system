@@ -1,6 +1,6 @@
 """Audit synthetic Russian brand sentiment dataset and prepare a human-review queue.
 
-Input: data/raw/synthetic_brand_reviews_draft_v2.csv
+Input: data/raw/synthetic_brand_reviews_draft.csv
 Outputs: docs/dataset_audit_report.json, data/processed/dataset_review_queue.csv
 
 Run from the root of monitoring_system:
@@ -23,7 +23,7 @@ try:
 except ImportError as exc:
     raise SystemExit("Нужен scikit-learn. Установите: python3 -m pip install scikit-learn") from exc
 
-SOURCE = Path("data/raw/synthetic_brand_reviews_draft_v2.csv")
+SOURCE = Path("data/raw/synthetic_brand_reviews_draft.csv")
 REPORT = Path("docs/dataset_audit_report.json")
 QUEUE = Path("data/processed/dataset_review_queue.csv")
 BRANDS = ("Apple", "Samsung", "Xiaomi", "Huawei")

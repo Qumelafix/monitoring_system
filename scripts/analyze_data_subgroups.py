@@ -2,7 +2,8 @@
 """Дополнительный анализ состава итогового синтетического датасета.
 
 Исполнитель: инженер данных. Запуск из корня репозитория:
-    python3 scripts/analyze_data_subgroups.py
+    python3 scripts/analyze_data_subgroups.py --check
+    python3 scripts/analyze_data_subgroups.py --run
 
 Не меняет исходные CSV и не обучает модели.
 Файлы результата:
@@ -15,7 +16,9 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
+import hashlib
 import json
 import re
 from collections import Counter, defaultdict
@@ -43,7 +46,7 @@ def length_bucket(value: str) -> str:
 
 
 def read_one(split: str, expected: int) -> list[dict[str, str]]:
-    path = DATA / f"{split}_final.csv"
+    path = DATA / f"{split}.csv"
     if not path.is_file():
         raise SystemExit(f"Не найден файл: {path}")
     with path.open(encoding="utf-8-sig", newline="") as f:
@@ -106,7 +109,59 @@ def summary(rows: list[dict[str, str]]) -> dict:
     }
 
 
+def load_canonical(path: Path):
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = reader.fieldnames
+        if not fields:
+            raise ValueError(f"Нет заголовка: {path}")
+        rows = list(reader)
+    payload = [fields, [[row[field] for field in fields] for row in rows]]
+    digest = hashlib.sha256(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return fields, rows, digest
+
+
+def verify_context(partition):
+    passport = json.loads((DOCS / 'dataset_passport.json').read_text(encoding='utf-8'))
+    hashes = passport['canonical_sha256']
+    for split in SPLITS:
+        _, _, digest = load_canonical(DATA / f'{split}.csv')
+        if digest != hashes[f'{split}.csv']:
+            raise ValueError(f'Хеш {split}.csv не совпадает с паспортом')
+    fields, all_rows, digest = load_canonical(DATA / 'brand_sentiment.csv')
+    if digest != hashes['brand_sentiment.csv']:
+        raise ValueError('Хеш общего набора не совпадает с паспортом')
+    parts = {r['id']: r for rows in partition.values() for r in rows}
+    if len(all_rows) != len(parts) or len({r['id'] for r in all_rows}) != len(all_rows):
+        raise ValueError('Состав общего набора и выборок не совпадает')
+    for row in all_rows:
+        part = parts.get(row['id'])
+        if part is None or any(row[k] != part.get(k) for k in fields):
+            raise ValueError(f"Строка общего набора отличается от выборки: {row['id']}")
+    _, review, digest = load_canonical(DOCS / 'data_review_log.csv')
+    if digest != hashes['data_review_log.csv']:
+        raise ValueError('Хеш журнала проверки не совпадает с паспортом')
+    reviewed_ids = [r['id'] for r in review]
+    historical_auto_ids = {r['id'] for r in parts.values() if r['review_method'] == 'automatic_screening_only'}
+    if len(review) != 579 or len(set(reviewed_ids)) != 579 or set(reviewed_ids) != historical_auto_ids:
+        raise ValueError('Журнал не покрывает все 579 первоначально проверенных автоматически записей')
+    for r in review:
+        row = parts[r['id']]
+        if (r['split'] != row['split'] or r['brand'] != row['brand']
+                or r['confirmed_sentiment'] != row['sentiment']
+                or r['review_type'] != 'manual_confirmation_original_label_visible'):
+            raise ValueError(f"Некорректная запись журнала проверки: {r['id']}")
+    return {'historically_human_reviewed': len(parts) - len(review),
+            'subsequent_manual_confirmation_visible_labels': len(review),
+            'total_manually_reviewed': len(parts)}
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--check', action='store_true', help='Проверить источники без записи файлов')
+    group.add_argument('--run', action='store_true', help='Обновить отчёт и статистику')
+    args = parser.parse_args()
     partition = {split: read_one(split, expected) for split, expected in SPLITS.items()}
     full = [r for split in SPLITS for r in partition[split]]
     ids = [r["id"] for r in full]
@@ -122,8 +177,12 @@ def main() -> None:
     if not_five:
         raise SystemExit(f"У некоторых групп не по 5 сообщений: {list(not_five.items())[:5]}")
 
+    review_info = verify_context(partition)
+
     stats = {
-        "dataset": "brand_sentiment_final / train_final + val_final + test_final",
+        "dataset": "brand_sentiment.csv / train.csv + val.csv + test.csv",
+        "review_method_is_historical": True,
+        "manual_review": review_info,
         "analysis_type": "dataset_composition_by_subgroup (без метрик моделей)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "length_buckets_chars": ["<=80", "81..120", ">120"],
@@ -162,11 +221,14 @@ def main() -> None:
         [[brand, *(stats["by_brand_and_label"][brand][lab] for lab in LABELS),
           sum(stats["by_brand_and_label"][brand].values())] for brand in BRANDS]))
 
-    lines += ["## Способ проверки меток", "",
-             "Ручная проверка и автоматический скрининг — разные уровни доверия; "
-             "автоскрининг не подтверждает правильность всех меток.", ""]
+    lines += ["## Исторический способ проверки и последующее подтверждение", "",
+             "Поле `review_method` отражает первоначальную проверку, а не текущий "
+             "итоговый статус. По нему 621 сообщение было проверено вручную; "
+             "остальные 579 прошли последующую ручную проверку при видимых исходных метках. "
+             "Итого вручную проверено 1200 сообщений. Это не слепая разметка; "
+             "структурные проверки не доказывают правильность каждой метки.", ""]
     lines.extend(markdown_table(
-        ["Статус", "Записей", "% от датасета", "Negative", "Neutral", "Positive"],
+        ["Исторический способ", "Записей", "% от датасета", "Negative", "Neutral", "Positive"],
         [[status, stats["overall"]["review_method"].get(status, 0),
           f"{stats['overall']['review_method'].get(status, 0)/len(full)*100:.1f}%",
           *(stats["by_review_status_and_label"][status][lab] for lab in LABELS)]
@@ -201,6 +263,12 @@ def main() -> None:
              "для этого требуется отдельный контролируемый эксперимент.",
              "- Из-за пяти связанных вариантов на сценарий количества сообщений не "
              "равны числу независимых наблюдений.", ""]
+    print(f"Проверка источников: {len(full)} сообщений / {len(group_counts)} групп")
+    print(f"Ручная проверка: исторически {review_info['historically_human_reviewed']}; "
+          f"позже подтверждено {review_info['subsequent_manual_confirmation_visible_labels']}")
+    if args.check:
+        print('Проверка завершена; файлы не изменены.')
+        return
     DOCS.mkdir(parents=True, exist_ok=True)
     report_path = DOCS / "data_subgroups_report.md"
     json_path = DOCS / "data_subgroups_stats.json"
@@ -209,7 +277,7 @@ def main() -> None:
     print("=== ДОПОЛНИТЕЛЬНЫЙ АНАЛИЗ ПОДГРУПП ДАННЫХ ===")
     print(f"Сообщений: {len(full)}; групп: {len(group_counts)}; пересечений групп: 0")
     print("Разбиение: train 840 / val 180 / test 180")
-    print(f"Проверка меток: {stats['overall']['review_method']}")
+    print(f"Исторический способ проверки: {stats['overall']['review_method']}")
     print(f"Длина текстов: {stats['overall']['length_buckets']}")
     print(f"Источники: {stats['overall']['sources']}")
     print("Созданы: docs/data_subgroups_report.md, docs/data_subgroups_stats.json")

@@ -1,6 +1,26 @@
 {
   "description": "Дополнительный стресс-тест. Без изменений train/val/test и моделей.",
-  "experiment": "noise_robustness_v1",
+  "experiment": "noise_robustness_current",
+  "context": {
+    "dataset_canonical_sha256": {
+      "train": "9dca57174c52c4a44bebfd87dd3bcafb9e35da2ae53df1803cf128834f38a6ba",
+      "val": "174ef3368f6e84ef921abe67d2cb7206472e91b351bcc003aa9d6c8b2c83d014",
+      "test": "8477e06bf716dbbaa8f833dabd775b3afd4bd159d4e72af1cb7ca8965cf690e3"
+    },
+    "baseline_model_sha256": "c9b564c8714edfecc9ccbe7d576e4fd395a5d5f2b4b2adf2a49aa40f34fca6b2",
+    "few_shot_examples_sha256": "9aaadbd12ed838caf4f47e6fa3c4e7bd3068581ae4c1caecf9e35e935a07a770",
+    "qwen_model_code_sha256": "6fac2be5d74b09fe87e8c7ebfdf2d1cd3bd208ad7cba4b4730bd2abb8ded5803",
+    "qwen_model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "qwen_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "cases_sha256": "b553a2ff3ed4e446d2b33ac241b835ce3477174dc32009ff8aaeea6af450ca31",
+    "script_sha256": "6cea2ca7f4c1d18b6440c74001cc2a2404d6afa6b3756d495bbf4211c094dca6",
+    "versions": {
+      "torch": "2.16.0",
+      "transformers": "5.27.1",
+      "scikit-learn": "1.10.0",
+      "joblib": "1.6.0"
+    }
+  },
   "set_hash_sha256_prefix": "ebd3bba95b2eef30",
   "base_cases": 24,
   "variants_per_case": 4,
@@ -110,6 +130,6 @@
     }
   },
   "changed_prediction_cases": 7,
-  "qwen_inference_seconds_total": 41.01,
-  "created_utc": "2026-12-20T11:07:38.249862+00:00"
+  "qwen_inference_seconds_total": 40.34,
+  "created_utc": "2026-12-22T23:46:42.261648+00:00"
 }
