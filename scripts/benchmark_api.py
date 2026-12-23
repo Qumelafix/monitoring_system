@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Нагрузочный замер REST API (дополнительный этап 3 методички).
 
-В отличие от docs/ml_performance_report.md (локальный инференс без HTTP), здесь
+В отличие от docs/ml_performance_current_report.md (локальный инференс без HTTP), здесь
 измеряется ответ работающего сервера: HTTP + валидация + инференс + сериализация.
 
 Порядок запуска (из корня репозитория):
@@ -19,14 +19,18 @@
 - Во время параллельной нагрузки на Qwen параллельно опрашивается /health.
 - Ресурсы: RSS и CPU% процесса сервера (psutil), снимок каждые 0,25 с.
 
-Результаты: docs/api_benchmark_metrics.json, docs/api_benchmark_timings.csv;
-отчёт и сравнение с НФТ — docs/api_performance_report.md (пишется вручную по JSON).
+Результаты по умолчанию: docs/bench_api_current/api_benchmark_metrics.json и
+docs/bench_api_current/api_benchmark_timings.csv; --out-dir позволяет выбрать другой каталог.
+Существующие файлы результатов не перезаписываются. Проверка локальных хешей сама
+по себе не доказывает версию работающего сервера; сервер следует перезапустить.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import ast
+import hashlib
 import json
 import platform
 import statistics
@@ -41,7 +45,7 @@ import psutil
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
-TRAIN = ROOT / "data" / "processed" / "train_final.csv"
+TRAIN = ROOT / "data" / "processed" / "train.csv"
 FEW_SHOT = ROOT / "docs" / "qwen_few_shot_examples.json"
 BRANDS = ["Apple", "Samsung", "Xiaomi", "Huawei"]
 LABELS = ["positive", "neutral", "negative"]
@@ -51,6 +55,61 @@ SCENARIOS = {
     "qwen-zero-shot": {"model": "qwen", "mode": "zero-shot"},
     "qwen-few-shot": {"model": "qwen", "mode": "few-shot"},
 }
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def canonical_csv_sha256(path: Path) -> str:
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = reader.fieldnames
+        if not fields:
+            raise ValueError(f"Нет заголовка: {path}")
+        rows = list(reader)
+    payload = [fields, [[row[field] for field in fields] for row in rows]]
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def verify_local_context() -> dict:
+    """Сверить файлы на диске; не утверждает, что сервер загрузил эти файлы."""
+    docs = ROOT / 'docs'
+    passport = json.loads((docs / 'dataset_passport.json').read_text(encoding='utf-8'))
+    baseline = json.loads((docs / 'baseline_val_metrics.json').read_text(encoding='utf-8'))
+    repeat = json.loads((docs / 'test_repeat_metrics.json').read_text(encoding='utf-8'))
+    ctx = repeat['context']
+    train_hash = canonical_csv_sha256(TRAIN)
+    if (train_hash != passport['canonical_sha256']['train.csv']
+            or train_hash != baseline['canonical_input_sha256']['train']
+            or train_hash != ctx['data_sha256']['train']):
+        raise ValueError('Train не совпадает с паспортом или метриками')
+    model = ROOT / 'models/baseline_tfidf_lr.joblib'
+    qwen = ROOT / 'app/ml/qwen_model.py'
+    confidence = ROOT / 'app/ml/qwen_confidence.py'
+    if sha256(model) != baseline['model_sha256'] or sha256(model) != ctx['baseline_model_sha256']:
+        raise ValueError('Baseline не совпадает с метриками')
+    if sha256(qwen) != ctx['qwen_model_code_sha256'] or sha256(FEW_SHOT) != ctx['few_shot_examples_sha256']:
+        raise ValueError('Код Qwen или few-shot примеры отличаются от сохранённой оценки')
+    tree = ast.parse(qwen.read_text(encoding='utf-8'))
+    revisions = [n.value.value for n in tree.body if isinstance(n, ast.Assign)
+                 and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name)
+                 and n.targets[0].id == 'MODEL_REVISION' and isinstance(n.value, ast.Constant)]
+    if len(revisions) != 1 or revisions[0] != ctx['qwen_revision']:
+        raise ValueError('Ревизия Qwen отличается от оценки')
+    with TRAIN.open(encoding='utf-8-sig', newline='') as handle:
+        train = {r['id']: r for r in csv.DictReader(handle)}
+    examples = json.loads(FEW_SHOT.read_text(encoding='utf-8'))
+    if len(examples) != 6 or len({e['group_id'] for e in examples}) != 6:
+        raise ValueError('Ожидалось шесть разных few-shot сценариев')
+    for e in examples:
+        source = train.get(e['id'])
+        if source is None or any(source[k] != e[k] for k in ('group_id', 'brand', 'text', 'sentiment')):
+            raise ValueError(f"Few-shot пример не совпадает с train: {e['id']}")
+    return {'train_canonical_sha256': train_hash, 'baseline_model_sha256': sha256(model),
+            'qwen_source_sha256': sha256(qwen), 'qwen_confidence_sha256': sha256(confidence),
+            'few_shot_examples_sha256': sha256(FEW_SHOT), 'qwen_revision': revisions[0],
+            'note': 'Хеши файлов на диске клиента; состояние уже работающего сервера не подтверждают.'}
 
 
 def load_messages() -> list[dict]:
@@ -66,7 +125,8 @@ def load_messages() -> list[dict]:
                 continue  # разные сценарии
             picked[key].append({"id": row["id"], "group_id": row["group_id"], "brand": row["brand"], "text": row["text"]})
     messages = [m for key in picked for m in picked[key]]
-    assert len(messages) == 24, len(messages)
+    if len(messages) != 24 or len({m["group_id"] for m in messages}) != 24:
+        raise ValueError("Ожидалось 24 сообщения из разных сценариев train")
     return messages
 
 
@@ -139,10 +199,18 @@ def send(session: requests.Session, url: str, payload: dict, timeout: float) -> 
     start = time.perf_counter()
     try:
         response = session.post(f"{url}/predict", json=payload, timeout=timeout)
-        ok = response.status_code == 200 and response.json().get("sentiment") in LABELS
+        body = response.json() if response.status_code == 200 else {}
+        if not isinstance(body, dict):
+            body = {}
+        confidence = body.get("confidence")
+        ok = (response.status_code == 200 and body.get("sentiment") in LABELS
+              and body.get("model") == payload["model"] and body.get("brand") == payload["brand"]
+              and body.get("mode") == payload.get("mode")
+              and isinstance(confidence, (int, float)) and not isinstance(confidence, bool)
+              and 0 <= confidence <= 1)
         status = response.status_code
         server_ms = response.headers.get("X-Process-Time-Ms")
-    except requests.exceptions.RequestException as exc:
+    except (requests.exceptions.RequestException, ValueError, TypeError) as exc:
         ok, status, server_ms = False, exc.__class__.__name__, None
     return {
         "latency_ms": (time.perf_counter() - start) * 1000,
@@ -227,9 +295,15 @@ def main() -> int:
     parser.add_argument("--qwen-concurrency", default="1,4")
     parser.add_argument("--skip-qwen", action="store_true")
     parser.add_argument("--only", help="выполнить только эти сценарии через запятую, напр. qwen-few-shot")
-    parser.add_argument("--out-dir", default=str(ROOT / "docs"))
+    parser.add_argument("--out-dir", default=str(ROOT / "docs" / "bench_api_current"))
     args = parser.parse_args()
     url = args.url.rstrip("/")
+    out = Path(args.out_dir)
+    output_paths = (out / 'api_benchmark_metrics.json', out / 'api_benchmark_timings.csv')
+    if any(p.exists() for p in output_paths):
+        raise SystemExit('Результат уже существует; выберите другой --out-dir, перезаписи не будет')
+    local_context = verify_local_context()
+    print('Локальные данные и модели сверены. Перезапустите сервер из этой версии перед замером.')
 
     health = requests.get(f"{url}/health", timeout=10).json()
     if not args.skip_qwen and health["models"].get("qwen") != "loaded":
@@ -245,6 +319,9 @@ def main() -> int:
     if args.only:
         wanted = set(args.only.split(","))
         plan = [p for p in plan if p[0] in wanted]
+
+    if not plan:
+        raise SystemExit("Нет выбранных сценариев: проверьте --only и --skip-qwen")
 
     with requests.Session() as session:
         for scenario in {p[0] for p in plan}:
@@ -271,10 +348,12 @@ def main() -> int:
     with ResourceSampler(args.server_pid) as idle:
         time.sleep(2)
 
-    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
     metrics = {
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "git_commit": git_commit(),
+        "local_context": local_context,
+        "server_files_verified": False,
         "url": url,
         "platform": platform.platform(),
         "cpu": platform.processor(),
