@@ -1,0 +1,18 @@
+{
+  "measurement_git_commit": "88cbdf1393aa54908fbff74f75691aaa99ad4dd0",
+  "qwen_revision_in_current_source": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "local_file_sha256": {
+    "app/ml/qwen_model.py": "6fac2be5d74b09fe87e8c7ebfdf2d1cd3bd208ad7cba4b4730bd2abb8ded5803",
+    "app/ml/qwen_confidence.py": "ba34d35965c88a0597f630bcf6232e3d88793e163094634f3cdb569e608e0740",
+    "app/api/model_service.py": "26364e51bc1a44cb8a2422583792565c5cad7f4a1fbecc73bb8104950d9440ea",
+    "scripts/benchmark_api.py": "5e617fd8d57f3a176e03ce1ff793dd3fc9862cc0cdb9dfbf07c5b6a0819c8ce0",
+    "models/baseline_tfidf_lr.joblib": "f7844472aeea2de4e7097537924d9c0404b3f06a7da319d77d86f6383d40375f",
+    "data/processed/train_final.csv": "83e91d19b6c94aa306f77d9a93e5456dd86410fe848dfea31d92eb533a9902ff",
+    "docs/qwen_few_shot_examples.json": "9aaadbd12ed838caf4f47e6fa3c4e7bd3068581ae4c1caecf9e35e935a07a770"
+  },
+  "benchmark_metrics_sha256": "6bdae0d019610648b79a7c0d0e3a1e3768534a62354dc31d7fce019750fb8757",
+  "benchmark_timings_sha256": "6a97d4e0d2a21188c9c240ffba6d4523452903bb105c3716577e954b41a2c17f",
+  "note": "Хеши вычислены после замера по локальным файлам. Файлы запущенного процесса и ревизия фактически загруженных весов отдельно не проверялись. Исходный байтовый хеш CSV зафиксирован до нормализации Git; канонический хеш учитывает заголовки и значения без зависимости от BOM и переносов строк.",
+  "benchmark_timings_canonical_sha256": "e833ae0065b4d858822b5efca6eca0939b7d0cea53e6d7f74c54f7d8958e750d",
+  "benchmark_timings_hash_format": "canonical_json_utf8_v1"
+}
