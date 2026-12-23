@@ -122,19 +122,11 @@ def main() -> None:
 
     confidence = result.get("confidence")
     if confidence is not None:
-        if model == "qwen":
-            st.metric("Оценка ответа Qwen", f"{confidence:.2%}")
-            st.progress(confidence)
-            st.caption(
-                "Относительная оценка среди трёх меток, не откалибрована. "
-                "Она не является проверенной вероятностью правильности ответа."
-            )
-        else:
-            st.metric("Уверенность модели", f"{confidence:.0%}")
-            st.progress(confidence)
-            st.caption("Вероятность предсказанного класса по логистической регрессии (baseline).")
+        st.metric("Уверенность модели", f"{confidence:.0%}")
+        st.progress(confidence)
+        st.caption("Вероятность предсказанного класса по логистической регрессии (baseline).")
     else:
-        st.caption("Оценка уверенности для этого ответа недоступна.")
+        st.caption("Для Qwen уверенность не рассчитывается: модель возвращает только метку.")
 
     with st.expander("Ответ API (JSON)"):
         st.json(result)

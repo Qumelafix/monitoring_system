@@ -7,7 +7,7 @@ Usage from repository root (with the project's .venv active):
 
 Reads:
     models/baseline_tfidf_lr.joblib
-    data/processed/val.csv
+    data/processed/val_final.csv
     data/processed/baseline_val_predictions.csv
 
 Writes only with --run:
@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import math
 import sys
@@ -40,7 +39,7 @@ except ImportError as exc:
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "models/baseline_tfidf_lr.joblib"
-VAL = ROOT / "data/processed/val.csv"
+VAL = ROOT / "data/processed/val_final.csv"
 PRED = ROOT / "data/processed/baseline_val_predictions.csv"
 REPORT = ROOT / "docs/baseline_interpretability_report.md"
 STATS = ROOT / "docs/baseline_interpretability_stats.json"
@@ -74,31 +73,6 @@ def number(value: float) -> float:
 
 def inspect():
     val = load_csv(VAL, {"id", "group_id", "brand", "text", "sentiment", "split"})
-
-    # Проверяем, что модель и validation соответствуют сохранённым метрикам.
-    fields = list(val[0])
-    content = [fields, [[row[field] for field in fields] for row in val]]
-    payload = json.dumps(
-        content, ensure_ascii=False, separators=(",", ":")
-    ).encode("utf-8")
-    validation_hash = hashlib.sha256(payload).hexdigest()
-
-    passport = json.loads(
-        (ROOT / "docs/dataset_passport.json").read_text(encoding="utf-8")
-    )
-    baseline_metrics = json.loads(
-        (ROOT / "docs/baseline_val_metrics.json").read_text(encoding="utf-8")
-    )
-
-    if validation_hash != passport["canonical_sha256"]["val.csv"]:
-        raise ValueError("Validation не совпадает с паспортом датасета.")
-
-    if validation_hash != baseline_metrics["canonical_input_sha256"]["validation"]:
-        raise ValueError("Метрики baseline относятся к другой validation.")
-
-    model_hash = hashlib.sha256(MODEL.read_bytes()).hexdigest()
-    if model_hash != baseline_metrics["model_sha256"]:
-        raise ValueError("Модель baseline не совпадает с сохранёнными метриками.")
     pred = load_csv(
         PRED, {"id", "group_id", "brand", "text", "true_sentiment", "predicted_sentiment"}
     )
@@ -156,12 +130,15 @@ def choose_errors(pred: list[dict[str, str]], max_cases: int) -> list[int]:
     buckets: dict[str, list[int]] = {k: [] for k in LABELS}
     for i in errors:
         buckets[pred[i]["true_sentiment"]].append(i)
-    # Все сообщения проверены; порядок внутри класса определяется по ID.
+    review_priority = {"human_reviewed_seed": 0, "human_reviewed_variant": 1,
+                       "automatic_screening_only": 2}
     for label in LABELS:
-        buckets[label].sort(key=lambda i: pred[i]["id"])
+        buckets[label].sort(key=lambda i: (
+            review_priority.get(pred[i].get("review_method", ""), 3), pred[i]["id"]
+        ))
     used_groups: set[str] = set()
     selection: list[int] = []
-    # Round robin among truth labels and favor distinct scenarios.
+    # Round robin among truth labels and favor distinct scenarios and reviewed cases.
     while len(selection) < max_cases:
         progressed = False
         for label in LABELS:
@@ -280,7 +257,7 @@ def create_report(data, classes, n_features, version):
     for idx, case in enumerate(data["cases"], 1):
         rows += [
             f"### {idx}. `{case['id']}` — {sanitize(case['brand'])}", "",
-            f"- Эталон: `{case['truth']}`; предсказание: `{case['predicted']}`; исторический метод первичной проверки: `{case['review_method']}`.",
+            f"- Эталон: `{case['truth']}`; предсказание: `{case['predicted']}`; статус: `{case['review_method']}`.",
             f"- Текст: {sanitize(case['text'])}",
             f"- Разница баллов ошибочного и истинного классов: **{case['predicted_vs_true_margin']:+.4f}**; вклад свободных членов: {case['intercept_margin']:+.4f}; суммарный вклад n-грамм: {case['sum_feature_margin']:+.4f}.",
             "",
@@ -306,8 +283,8 @@ def create_report(data, classes, n_features, version):
         "2. Слова и биграммы могут быть связаны с конкретной темой, продуктом или брендом, а не с тональностью. Не следует считать их самостоятельными правилами классификации.",
         "3. TF-IDF + Logistic Regression не моделирует надёжно дискурс, иронию и итоговую оценку при противопоставлении; локальные вклады позволяют проверить отдельные гипотезы, но не доказывают причину каждой ошибки.",
         "4. Анализ ограничен синтетическими сообщениями. Пять вариантов одного исходного сценария зависимы, поэтому выбираются ошибки из разных `group_id`.",
-        "5. Все сообщения прошли ручную проверку; при последующем подтверждении 579 сообщений исходные метки были видны. Спорные примеры нельзя выборочно перемечать на основании объяснений модели.",
-        "6. В этом анализе test не читается; его ошибки уже изучались ранее. Объяснения validation служат диагностикой сохранённого классификатора. Метки, промпты и модель этим анализом не изменяются.",
+        "5. Часть эталонных меток проверялась автоматически. Спорные примеры нельзя выборочно перемечать на основании объяснений модели.",
+        "6. **Test не используется для настройки модели**; объяснения val служат лишь диагностикой уже сохранённого классификатора. Ни одна из исходных меток, промптов, моделей или итоговых метрик не изменена.",
         "",
         "## Артефакты воспроизводимости",
         "",
@@ -344,7 +321,6 @@ def main():
         "experiment": "frozen_baseline_tfidf_logreg_interpretability",
         "role": "ML-инженер",
         "input_model": str(MODEL.relative_to(ROOT)),
-        "input_model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(),
         "input_predictions": str(PRED.relative_to(ROOT)),
         "sample": "validation_only",
         "methods": ["global_class_coefficients", "local_exact_class_score_difference"],

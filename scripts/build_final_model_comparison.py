@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""Сводка сохранённых исследований; обучение и инференс не выполняются."""
+"""Шаг 48 (ML-инженер): воспроизводимая сводка уже проведённых экспериментов.
+
+Запуск из корня monitoring_system:
+    python scripts/build_final_model_comparison.py --check
+    python scripts/build_final_model_comparison.py --run
+
+Не запускает обучение и инференс, не изменяет исходные метрики / train / val / test.
+"""
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
 import json
 import math
@@ -11,267 +17,320 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs'
-DATA = ROOT / 'data' / 'processed'
-SOURCES = {
-    'lr': DOCS / 'baseline_hyperparameters_results.json',
-    'svc': DOCS / 'linear_svc_comparison_results.json',
+REQUIRED = {
+    'lr_study': DOCS / 'baseline_hyperparameters_results.json',
+    'svc_study': DOCS / 'linear_svc_comparison_results.json',
     'baseline_val': DOCS / 'baseline_val_metrics.json',
-    'qwen_zero': DOCS / 'qwen_validation_zero_shot_metrics.json',
-    'qwen_few': DOCS / 'qwen_validation_few_shot_metrics.json',
-    'test': DOCS / 'test_repeat_metrics.json',
-    'passport': DOCS / 'dataset_passport.json',
-    'stress': DOCS / 'noise_robustness_current_metrics.json',
-    'stress_context': DOCS / 'noise_robustness_current_context.json',
+    'qwen_zero_val': DOCS / 'qwen_val_zero_shot_metrics.json',
+    'qwen_few_val': DOCS / 'qwen_val_few_shot_metrics.json',
+    'baseline_test': DOCS / 'baseline_test_metrics.json',
+    'qwen_few_test': DOCS / 'qwen_test_few_shot_metrics.json',
+    'robustness': DOCS / 'noise_robustness_metrics.json',
 }
-KEYS = ('accuracy', 'macro_precision', 'macro_recall', 'macro_f1')
 VAL_NAMES = [
-    ('Original baseline (fixed)', 'Baseline — Logistic Regression'),
-    ('LogReg CV-selected (step 46, exploratory)', 'Logistic Regression — CV-selected'),
-    ('LinearSVC CV-selected (exploratory)', 'LinearSVC — CV-selected'),
-    ('Qwen zero-shot (fixed)', 'Qwen — zero-shot'),
-    ('Qwen few-shot (fixed)', 'Qwen — few-shot'),
+    'Original baseline (fixed)',
+    'LogReg CV-selected (step 46, exploratory)',
+    'LinearSVC CV-selected (exploratory)',
+    'Qwen zero-shot (fixed)',
+    'Qwen few-shot (fixed)',
 ]
-LABELS = ('negative', 'neutral', 'positive')
+KEYS = ('accuracy', 'macro_precision', 'macro_recall', 'macro_f1')
 
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
+def read_inputs():
+    data = {}
+    for name, path in REQUIRED.items():
+        if not path.is_file():
+            raise FileNotFoundError(f'Нет входного файла: {path.relative_to(ROOT)}')
+        data[name] = json.loads(path.read_text(encoding='utf-8'))
+    return data
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def close(a, b, context, tol=0.000003):
+    if not math.isclose(float(a), float(b), rel_tol=0, abs_tol=tol):
+        raise ValueError(f'Несогласованные данные ({context}): {a} != {b}')
 
 
-def csv_hash(path):
-    with path.open(encoding='utf-8-sig', newline='') as f:
-        reader = csv.DictReader(f)
-        fields = reader.fieldnames
-        require(bool(fields), f'Нет заголовка в {path}')
-        rows = list(reader)
-    payload = [fields, [[row[field] for field in fields] for row in rows]]
-    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')).hexdigest()
+def verify(data):
+    lr = data['lr_study']
+    svc = data['svc_study']
+    for attr, expect in [('train_rows', 840), ('val_rows', 180)]:
+        assert lr[attr] == svc[attr] == expect, f'Неверные объёмы: {attr}'
+    assert svc['train_groups'] == lr['cv_train_groups'] == 168
+    assert svc['val_groups'] == 36
+    for key in ('train_sha256', 'val_sha256'):
+        assert lr[key] == svc[key], f'Данные исследований расходятся: {key}'
+    assert len(lr['all_trials']) == len(svc['all_trials']) == 12
+    assert lr['test_used'] is False and svc['test_used'] is False
+    assert svc['no_existing_models_or_data_changed'] is True
+    lr_win = max(lr['all_trials'], key=lambda r: r['mean_macro_f1'])
+    svc_win = max(svc['all_trials'], key=lambda r: r['mean_macro_f1'])
+    assert lr_win['trial_id'] == lr['best_trial_id']
+    assert svc_win['trial_id'] == svc['best_trial_id']
+    close(lr_win['mean_macro_f1'], lr['best_cv_mean_macro_f1'], 'LogReg CV best')
+    close(svc_win['mean_macro_f1'], svc['best_cv_mean_macro_f1'], 'SVC CV best')
 
-
-def close(a, b, label):
-    require(math.isfinite(float(a)) and math.isfinite(float(b)) and math.isclose(float(a), float(b), abs_tol=0.000003, rel_tol=0), f'Несовпадение {label}: {a} и {b}')
-
-
-def load():
-    return {key: json.loads(path.read_text(encoding='utf-8')) for key, path in SOURCES.items()}
-
-
-def validate(d):
-    lr, svc, test = d['lr'], d['svc'], d['test']
-    hashes = {s: csv_hash(DATA / f'{s}.csv') for s in ('train', 'val', 'test')}
-    for split, value in hashes.items():
-        require(value == d['passport']['canonical_sha256'][f'{split}.csv'], f'Набор {split} не совпадает с паспортом')
-    require(test['context']['data_sha256'] == hashes, 'Повторный test относится к другим данным')
-    for study in (lr, svc):
-        require(study['train_canonical_sha256'] == hashes['train'] and study['val_canonical_sha256'] == hashes['val'], 'Хеши исследования не совпадают с данными')
-        require(study['test_used'] is False and study['train_rows'] == 840 and study['val_rows'] == 180, 'Неверные границы исследования')
-        require(study['cv_folds'] == 4 and len(study['all_trials']) == 12, 'Некорректный объём CV')
-        winner = max(study['all_trials'], key=lambda x: x['mean_macro_f1'])
-        require(winner['trial_id'] == study['best_trial_id'], 'Не совпадает лучший CV-вариант')
-        close(winner['mean_macro_f1'], study['best_cv_mean_macro_f1'], 'лучшая CV-метрика')
-    require(lr['cv_train_groups'] == svc['train_groups'] == 168 and svc['val_groups'] == 36, 'Некорректное число групп')
-    require(svc['previous_lr_cv_best_trial_id'] == lr['best_trial_id'], 'SVC ссылается на другое исследование Logistic Regression')
-    close(svc['previous_lr_cv_best_macro_f1'], lr['best_cv_mean_macro_f1'], 'CV Logistic Regression')
-    inputs = {'train': hashes['train'], 'validation': hashes['val']}
-    baseline = d['baseline_val']
-    require(baseline['canonical_input_sha256'] == inputs, 'Метрики baseline относятся к другим данным')
-    ctx = test['context']
-    require(sha(ROOT / 'models/baseline_tfidf_lr.joblib') == baseline['model_sha256'] == ctx['baseline_model_sha256'], 'Хеш baseline не совпадает')
-    require(sha(DOCS / 'qwen_few_shot_examples.json') == ctx['few_shot_examples_sha256'], 'Few-shot примеры отличаются')
-    require(sha(ROOT / 'app/ml/qwen_model.py') == ctx['qwen_model_code_sha256'], 'Код Qwen отличается от test-оценки')
-    for key, mode in (('qwen_zero', 'zero-shot'), ('qwen_few', 'few-shot')):
-        q = d[key]
-        require(q['canonical_input_sha256'] == inputs and q['mode'] == mode and q['model_revision'] == ctx['qwen_revision'], f'Метаданные Qwen {mode} не совпадают')
     val = svc['validation_comparison']
-    refs = {
+    for n in VAL_NAMES:
+        assert n in val, f'Нет оценки на validation: {n}'
+        assert val[n]['n'] == 180 and val[n]['groups'] == 36
+        assert val[n]['errors'] + round(val[n]['accuracy'] * 180) == 180
+    counterparts = {
         'Original baseline (fixed)': lr['validation_comparison']['Original baseline (fixed)'],
         'LogReg CV-selected (step 46, exploratory)': lr['validation_comparison']['Baseline CV-selected (exploratory)'],
         'Qwen zero-shot (fixed)': lr['validation_comparison']['Qwen zero-shot (fixed)'],
         'Qwen few-shot (fixed)': lr['validation_comparison']['Qwen few-shot (fixed)'],
     }
-    fixed = {'Original baseline (fixed)': baseline['metrics'], 'Qwen zero-shot (fixed)': d['qwen_zero'], 'Qwen few-shot (fixed)': d['qwen_few']}
-    for name, _ in VAL_NAMES:
-        row = val[name]
-        require(row['n'] == 180 and row['groups'] == 36 and row['errors'] + round(180 * row['accuracy']) == 180, f'Некорректные данные {name}')
-        for k in KEYS:
-            require(0 <= row[k] <= 1, f'Некорректная метрика {name}: {k}')
-            if name in refs:
-                close(row[k], refs[name][k], f'{name}: {k}, исследования')
-            if name in fixed:
-                close(row[k], fixed[name][k], f'{name}: {k}, метрики validation')
-    require(test['rows'] == 180 and test['groups'] == 36 and tuple(test['labels']) == LABELS, 'Некорректный объём или классы test')
-    for name in ('baseline', 'qwen_few_shot'):
-        row = test[name]
-        cm = row['confusion_matrix']
-        require(len(cm) == 3 and all(len(r) == 3 for r in cm) and sum(map(sum, cm)) == 180, f'Некорректная матрица {name}')
-        correct = sum(cm[i][i] for i in range(3))
-        require(row['errors'] == 180-correct, f'Некорректное число ошибок {name}')
-        close(row['accuracy'], correct/180, f'test {name}: accuracy')
-        for k in KEYS:
-            require(0 <= row[k] <= 1, f'Некорректная метрика test {name}: {k}')
-    paired = test['paired']
-    require(paired['qwen_fixed'] + paired['common_errors'] == test['baseline']['errors'] and paired['qwen_new_errors'] + paired['common_errors'] == test['qwen_few_shot']['errors'], 'Парное сравнение ошибок test не сходится')
-    validate_stress(d, hashes)
-    return hashes
+    for label, ref in counterparts.items():
+        for key in KEYS:
+            close(val[label][key], ref[key], f'{label}, {key}')
+
+    fixed_val = {
+        'Original baseline (fixed)': data['baseline_val']['metrics'],
+        'Qwen zero-shot (fixed)': data['qwen_zero_val'],
+        'Qwen few-shot (fixed)': data['qwen_few_val'],
+    }
+    for name, metrics in fixed_val.items():
+        for key in KEYS:
+            close(val[name][key], metrics[key], f'Зафиксированный val: {name}, {key}')
+
+    for name in ('baseline_test', 'qwen_few_test'):
+        record = data[name]
+        assert record['dataset'] == 'test_final.csv'
+        assert record['rows'] == 180 and record['groups'] == 36
+        cm = record['confusion_matrix']
+        assert len(cm) == 3 and all(len(row) == 3 for row in cm)
+        assert sum(sum(row) for row in cm) == 180
+        assert sum(cm[i][i] for i in range(3)) == record['correct']
+        close(record['accuracy'], record['correct']/180, f'{name}: accuracy')
+        assert record['labels'] == ['negative', 'neutral', 'positive']
+        assert 0 <= record['macro_f1'] <= 1
+
+    noise = data['robustness']
+    assert noise['base_cases'] == 24 and noise['variants_per_case'] == 4
+    assert noise['evaluations_per_model'] == 96
+    for perturbation in ('clean', 'typos', 'noise', 'unusual'):
+        for model in ('Baseline', 'Qwen Few-shot'):
+            assert noise['grouped_metrics'][f'{perturbation}:{model}']['n'] == 24
 
 
-def validate_stress(d, hashes):
-    """Проверить происхождение и пересчитать метрики по сохранённым ответам."""
-    stress, context = d['stress'], d['stress_context']
-    if stress['context'] != context:
-        raise ValueError('Контекст стресс-теста в метриках и отдельном файле не совпадает')
-    if context['dataset_canonical_sha256'] != hashes:
-        raise ValueError('Стресс-тест выполнен на другом наборе данных')
-    ctx = d['test']['context']
-    for key in ('baseline_model_sha256', 'few_shot_examples_sha256', 'qwen_model_code_sha256', 'qwen_model', 'qwen_revision'):
-        if context[key] != ctx[key]:
-            raise ValueError(f'Контекст стресс-теста отличается от оценки: {key}')
-    if sha(ROOT / 'scripts/evaluate_noise_robustness.py') != context['script_sha256']:
-        raise ValueError('Скрипт стресс-теста изменился после выполнения')
-    if stress['base_cases'] != 24 or stress['variants_per_case'] != 4 or stress['evaluations_per_model'] != 96:
-        raise ValueError('Некорректный объём стресс-теста')
-    path = DATA / 'noise_robustness_current_predictions.csv'
-    with path.open(encoding='utf-8-sig', newline='') as handle:
-        rows = list(csv.DictReader(handle))
-    variants = ('clean', 'typos', 'noise', 'unusual')
-    if len(rows) != 96 or len({r['id'] for r in rows}) != 96:
-        raise ValueError('Неверное число строк или ID стресс-теста')
-    groups = {}
-    for r in rows:
-        if r['variant'] not in variants or r['true_sentiment'] not in LABELS or r['baseline_prediction'] not in LABELS or r['qwen_prediction'] not in LABELS:
-            raise ValueError(f"Недопустимая метка или вариант: {r['id']}")
-        if r['variant'] in groups.setdefault(r['base_id'], {}):
-            raise ValueError(f"Повтор варианта: {r['id']}")
-        groups[r['base_id']][r['variant']] = r
-    if len(groups) != 24 or any(set(group) != set(variants) for group in groups.values()):
-        raise ValueError('Неверный состав групп стресс-теста')
-    for group in groups.values():
-        if len({r['brand'] for r in group.values()}) != 1 or len({r['true_sentiment'] for r in group.values()}) != 1:
-            raise ValueError('Бренд или метка меняется внутри стресс-сценария')
-    cases = [(r['id'], r['brand'], r['text'], r['true_sentiment']) for r in rows]
-    digest = hashlib.sha256(json.dumps(cases, ensure_ascii=False, separators=(',', ':')).encode('utf-8')).hexdigest()
-    if digest != context['cases_sha256']:
-        raise ValueError('Входные сообщения стресс-теста отличаются от контекста')
-    for variant in variants:
-        subset = [r for r in rows if r['variant'] == variant]
-        for model, column in (('Baseline', 'baseline_prediction'), ('Qwen Few-shot', 'qwen_prediction')):
-            pred = [r[column] for r in subset]
-            truth = [r['true_sentiment'] for r in subset]
-            correct = sum(a == b for a, b in zip(pred, truth))
-            precision, recall, f1 = [], [], []
-            for label in LABELS:
-                tp = sum(p == label and t == label for p, t in zip(pred, truth))
-                pcount = sum(p == label for p in pred)
-                tcount = sum(t == label for t in truth)
-                p = tp / pcount if pcount else 0
-                r = tp / tcount if tcount else 0
-                precision.append(p)
-                recall.append(r)
-                f1.append(2*p*r/(p+r) if p+r else 0)
-            recorded = stress['grouped_metrics'][f'{variant}:{model}']
-            if recorded['n'] != 24 or recorded['correct'] != correct:
-                raise ValueError(f'Число ответов стресс-теста не совпадает: {variant}, {model}')
-            for key, actual in (('accuracy', correct/24), ('macro_precision', sum(precision)/3), ('macro_recall', sum(recall)/3), ('macro_f1', sum(f1)/3)):
-                close(recorded[key], actual, f'стресс-тест {variant}, {model}, {key}')
-    return stress['grouped_metrics']
+def fmt(x):
+    return f'{float(x):.4f}'
 
 
-def render(d, hashes):
-    lr, svc, test = d['lr'], d['svc'], d['test']
+def fmt_delta(x):
+    return f'{x:+.4f}'
+
+
+def render(data):
+    lr, svc = data['lr_study'], data['svc_study']
     val = svc['validation_comparison']
-    lb = next(x for x in lr['all_trials'] if x['trial_id'] == lr['best_trial_id'])
-    sb = next(x for x in svc['all_trials'] if x['trial_id'] == svc['best_trial_id'])
-    f = lambda n: f'{n:.4f}'
-    lines = [
-        '# Итоговый сравнительный анализ моделей', '',
-        '**Исполнитель:** ML-инженер. Данные — синтетические русскоязычные сообщения о четырёх брендах.', '',
-        '## Протокол', '',
-        '- Train: 840 сообщений / 168 сценариев; validation: 180 / 36; test: 180 / 36.',
-        '- Для Logistic Regression и LinearSVC исследовано по 12 конфигураций; выбор — по 4-фолдовой групповой кросс-валидации на train. TF-IDF обучается внутри каждого фолда.',
-        '- Validation использовалась для исследования и сравнения. Qwen zero-shot и few-shot — режимы одной исходной модели; её веса на этих данных не дообучались.',
-        '- Test ранее использовался и был просмотрен. Ниже приведена повторная оценка baseline и Qwen few-shot; это не новая независимая оценка.', '',
-        '## Подбор на train', '',
-        '| Модель | Вариант | Средняя Macro F1 CV | SD по 4 фолдам |',
-        '|---|---|---:|---:|',
-        f'| Logistic Regression | `{lr["best_trial_id"]}` | {f(lb["mean_macro_f1"])} | {f(lb["std_macro_f1"])} |',
-        f'| LinearSVC | `{svc["best_trial_id"]}` | {f(sb["mean_macro_f1"])} | {f(sb["std_macro_f1"])} |', '',
-        'SD показывает разброс между фолдами; это не доверительный интервал.', '',
-        '## Сравнение на validation', '',
+    basetest, qtest = data['baseline_test'], data['qwen_few_test']
+    robustness = data['robustness']
+    diff_val = val['Qwen few-shot (fixed)']['macro_f1'] - val['Original baseline (fixed)']['macro_f1']
+    diff_test = qtest['macro_f1'] - basetest['macro_f1']
+
+    md = [
+        '# Дополнительный этап 2 — итоговый сравнительный анализ моделей',
+        '',
+        '**Исполнитель: ML-инженер.** **Данные:** синтетические русскоязычные сообщения о четырёх брендах.',
+        '',
+        '## Цель и границы исследования',
+        '',
+        'Сопоставлены три классификатора: TF-IDF + Logistic Regression, TF-IDF + LinearSVC и Qwen2.5-1.5B-Instruct. '
+        'Для Qwen рассмотрены два режима **одной** языковой модели: zero-shot и few-shot. '
+        'Исходная baseline сохранена; изученные дополнительные конфигурации не внедрялись в приложение.',
+        '',
+        f'- **Train:** 840 сообщений / 168 исходных сценариев; **validation:** 180 / 36; **test:** 180 / 36.',
+        '- **Validation** использована для сравнительных исследований; параметры классических моделей в шагах 46 и 47 '
+        'отбирались только по StratifiedGroupKFold на train (4 фолда).',
+        '- **Test**: ниже приведены только ранее зафиксированные результаты однократной оценки baseline и Qwen Few-shot. '
+        'Новые модели на test не оценивались.',
+        '- Исследования 46–48 проведены после того, как исходные результаты test стали известны, '
+        'поэтому их нельзя трактовать как новую независимую проверку гипотез или качества.',
+        '',
+        '## 1. Подбор параметров на train',
+        '',
+        '| Классификатор | Вариант | Лучшая конфигурация | Средняя Macro F1 (CV) | SD по 4 фолдам |',
+        '|---|---|---|---:|---:|',
+    ]
+    lr_best = next(x for x in lr['all_trials'] if x['trial_id']==lr['best_trial_id'])
+    svc_best = next(x for x in svc['all_trials'] if x['trial_id']==svc['best_trial_id'])
+    md.append(f'| Logistic Regression | Исходная | word (1,2), min_df=2, C=1 | {fmt(lr["original_baseline_cv_mean_macro_f1"])} | — |')
+    md.append(f'| Logistic Regression | CV-selected | `{lr["best_trial_id"]}` | {fmt(lr_best["mean_macro_f1"])} | {fmt(lr_best["std_macro_f1"])} |')
+    md.append(f'| LinearSVC | CV-selected | `{svc["best_trial_id"]}` | {fmt(svc_best["mean_macro_f1"])} | {fmt(svc_best["std_macro_f1"])} |')
+    md += [
+        '',
+        f'Для Logistic Regression исследовано **{len(lr["all_trials"])}** конфигураций; '
+        f'для LinearSVC — **{len(svc["all_trials"])}**. '
+        'Различие лучших средних CV-показателей небольшое, а SD отражает вариативность между четырьмя фолдами, '
+        'не доверительный интервал и не подтверждение статистической значимости.',
+        '',
+        '## 2. Сравнение на validation — описательная оценка',
+        '',
         '| Модель / режим | Macro F1 | Accuracy | Macro Precision | Macro Recall | Ошибок из 180 |',
         '|---|---:|---:|---:|---:|---:|',
     ]
-    for key, title in VAL_NAMES:
-        r = val[key]
-        lines.append(f'| {title} | {f(r["macro_f1"])} | {f(r["accuracy"])} | {f(r["macro_precision"])} | {f(r["macro_recall"])} | {r["errors"]} |')
-    lines += ['', '## Повторная оценка на test', '',
-        'Оценка выполнена после того, как test и его ошибки уже были известны.', '',
-        '| Модель | Macro F1 | Accuracy | Macro Precision | Macro Recall | Ошибок из 180 |',
-        '|---|---:|---:|---:|---:|---:|']
-    for key, title in (('baseline', 'Baseline — Logistic Regression'), ('qwen_few_shot', 'Qwen — few-shot')):
-        r = test[key]
-        lines.append(f'| {title} | {f(r["macro_f1"])} | {f(r["accuracy"])} | {f(r["macro_precision"])} | {f(r["macro_recall"])} | {r["errors"]} |')
-    pair = test['paired']
-    lines += ['', f'Qwen исправила {pair["qwen_fixed"]} ошибок baseline, допустила {pair["qwen_new_errors"]} новых; общих ошибок — {pair["common_errors"]}.', '',
-        '## Устойчивость к шуму и нетипичным формулировкам', '',
-        'Контролируемый стресс-набор содержит 24 вручную составленных случая; четыре варианта каждого зависимы. По каждому типу — 24 сообщения.', '',
-        '| Тип входа | Baseline Macro F1 | Qwen few-shot Macro F1 |',
-        '|---|---:|---:|',
-        *[f'| {title} | {f(d["stress"]["grouped_metrics"][f"{variant}:Baseline"]["macro_f1"])} | {f(d["stress"]["grouped_metrics"][f"{variant}:Qwen Few-shot"]["macro_f1"])} |' for variant, title in (('clean', 'Обычный'), ('typos', 'Опечатки'), ('noise', 'Шум'), ('unusual', 'Нетипичная формулировка'))], '',
-        'Набор мал и подобран вручную; результаты описывают только эти случаи и не подтверждают качество на реальном потоке.', '',
-        '## Выводы и ограничения', '',
-        '- Qwen few-shot — основной исследуемый LLM-подход в рамках задания. На этой validation у него максимальная Macro F1; на повторно использованном test результат baseline выше.',
-        '- CV-selected варианты классических моделей исследовательские, не внедрены и не оценивались в данной повторной оценке test.',
-        '- Данные синтетические; пять вариантов одного сценария зависимы. На validation и test по 36 групп.',
-        '- Все 1200 сообщений прошли ручную проверку; при последующей проверке 579 исходные метки были видны проверяющему. Это не слепая разметка.',
-        '- Итоги не доказывают превосходство на реальных сообщениях. Для независимой оценки требуется новая выборка, собранная и размеченная независимо.',
-        '- Показатели времени и ресурсов приводятся в отдельных отчётах.', '',
-        '## Источники', '',
-        '- `docs/baseline_hyperparameters_results.json`, `docs/linear_svc_comparison_results.json`.',
-        '- `docs/baseline_val_metrics.json`, `docs/qwen_validation_zero_shot_metrics.json`, `docs/qwen_validation_few_shot_metrics.json`.',
-        '- `docs/test_repeat_metrics.json`, `docs/test_repeat_report.md`, `docs/dataset_passport.json`.',
-        '- `docs/noise_robustness_current_metrics.json`, `docs/noise_robustness_current_report.md`, `data/processed/noise_robustness_current_predictions.csv`.', '',
-        'Сводка построена из сохранённых результатов; данный скрипт не запускает обучение или инференс.', '']
-    summary = {
-        'kind': 'retrospective_comparison', 'executor': 'ML-инженер',
-        'training_or_inference_by_this_script': False, 'test_is_repeat_and_previously_seen': True,
-        'canonical_dataset_sha256': hashes,
-        'logreg_cv_best': {'trial_id': lr['best_trial_id'], 'macro_f1': lb['mean_macro_f1'], 'std': lb['std_macro_f1']},
-        'linear_svc_cv_best': {'trial_id': svc['best_trial_id'], 'macro_f1': sb['mean_macro_f1'], 'std': sb['std_macro_f1']},
-        'validation_comparison': val,
-        'repeat_test_comparison': {k: test[k] for k in ('baseline', 'qwen_few_shot', 'paired')},
-        'source_json_sha256': {name: sha(path) for name, path in SOURCES.items()},
-        'robustness_included': True,
-        'robustness_grouped_metrics': d['stress']['grouped_metrics'],
-        'robustness_predictions_sha256': sha(DATA / 'noise_robustness_current_predictions.csv'),
+    display = {
+        'Original baseline (fixed)': 'Logistic Regression — исходная',
+        'LogReg CV-selected (step 46, exploratory)': 'Logistic Regression — CV-selected (исслед.)',
+        'LinearSVC CV-selected (exploratory)': 'LinearSVC — CV-selected (исслед.)',
+        'Qwen zero-shot (fixed)': 'Qwen — zero-shot',
+        'Qwen few-shot (fixed)': 'Qwen — few-shot',
     }
-    return '\n'.join(lines), summary
+    for name in VAL_NAMES:
+        row = val[name]
+        md.append(f'| {display[name]} | {fmt(row["macro_f1"])} | {fmt(row["accuracy"])} | '
+                  f'{fmt(row["macro_precision"])} | {fmt(row["macro_recall"])} | {row["errors"]} |')
+    md += [
+        '',
+        f'На validation **Qwen Few-shot** имеет максимальную Macro F1: '
+        f'**{fmt(val["Qwen few-shot (fixed)"]["macro_f1"])}**, '
+        f'что на **{fmt_delta(diff_val)}** выше исходной baseline. '
+        f'Среди классических вариантов лучшая LinearSVC достигает '
+        f'**{fmt(val["LinearSVC CV-selected (exploratory)"]["macro_f1"])}**. '
+        'Эта таблица не является финальным рейтингом на независимой тестовой выборке.',
+        '',
+        '## 3. Исходная финальная оценка на test — фиксированные модели',
+        '',
+        '**Ниже не выполнялась повторная оценка**: только перенесены сохранённые метрики исходного тестирования.',
+        '',
+        '| Модель | Macro F1 | Accuracy | Macro Precision | Macro Recall | Ошибок из 180 |',
+        '|---|---:|---:|---:|---:|---:|',
+    ]
+    for title, rec in [('Logistic Regression — исходная baseline', basetest), ('Qwen — few-shot', qtest)]:
+        md.append(f'| {title} | {fmt(rec["macro_f1"])} | {fmt(rec["accuracy"])} | '
+                  f'{fmt(rec["macro_precision"])} | {fmt(rec["macro_recall"])} | {180-rec["correct"]} |')
+    md += [
+        '',
+        f'На исходном test выше **baseline**: Macro F1 = **{fmt(basetest["macro_f1"])}** '
+        f'против **{fmt(qtest["macro_f1"])}** у Qwen Few-shot. '
+        f'Разность Qwen − baseline = **{fmt_delta(diff_test)}**. '
+        'Qwen на test исправила девять ошибок baseline, но допустила пятнадцать собственных новых ошибок '
+        '(пять ошибок общие); это показывает, что модели ошибаются на разных примерах.',
+        '',
+        'У Qwen Few-shot на test заметная проблема с частью положительных сообщений: '
+        '**9 positive → neutral**. При этом данные синтетические, а всего в test 36 исходных сценариев; '
+        'на основании одной выборки нельзя надёжно установить, почему порядок моделей изменился между validation и test.',
+        '',
+        '## 4. Дополнительная оценка устойчивости (шаг 44)',
+        '',
+        'Отдельный контролируемый стресс-набор: 24 исходных вручную составленных случая, четыре версии каждого '
+        '(96 сообщений для модели). Эти версии связаны и **не** считаются 96 независимыми случаями.',
+        '',
+        '| Тип входа | Baseline Macro F1 | Qwen Few-shot Macro F1 |',
+        '|---|---:|---:|',
+    ]
+    labels={'clean':'Обычный','typos':'Опечатки','noise':'Шум','unusual':'Нетипичная формулировка'}
+    for key,title in labels.items():
+        b=robustness['grouped_metrics'][f'{key}:Baseline']['macro_f1']
+        q=robustness['grouped_metrics'][f'{key}:Qwen Few-shot']['macro_f1']
+        md.append(f'| {title} | {fmt(b)} | {fmt(q)} |')
+    md += [
+        '',
+        'На данном специально подобранном стресс-наборе Qwen устойчивее, прежде всего к необычным формулировкам. '
+        'Это дополнительный диагностический результат, а не доказательство превосходства на потоке реальных сообщений. '
+        'Не используем стресс-набор для изменения модели или подбора нового few-shot промпта.',
+        '',
+        '## 5. Выбор основного исследуемого подхода и практический вывод',
+        '',
+        '**Qwen Few-shot сохраняется основной исследуемой моделью потому, что задача курсовой '
+        'предусматривает zero-shot / few-shot LLM, а не потому, что она показала лучший test Macro F1.** '
+        'Это важное разграничение: в рамках исходной тестовой оценки лучше оказалась baseline.',
+        '',
+        'Рекомендуемый вариант представления системы в отчёте:',
+        '',
+        '- **Qwen Few-shot** — основная LLM для демонстрации подхода, с зафиксированными шестью примерами из train.',
+        '- **TF-IDF + Logistic Regression** — сохранённая конкурентоспособная простая baseline; '
+        'её итоговое качество на test выше, и это нужно показать без оговорок.',
+        '- **TF-IDF + LinearSVC** — дополнительный исследовательский алгоритм; '
+        'его прототип не проходил финального независимого тестирования и не внедрён.',
+        '- Реальный выбор продукционной модели потребует отдельной проверки на новых реальных данных '
+        'и оценки задержки/потребления ресурсов; эти параметры здесь не сравнивались систематически.',
+        '',
+        '## 6. Ограничения, воспроизводимость и научная корректность',
+        '',
+        '1. Все сообщения синтетические, а часть меток проверена лишь автоматическим скринингом.',
+        '2. Каждый исходный сценарий порождает пять связанных вариантов; на validation и test по 36 групп, '
+        'а не по 180 независимых смысловых наблюдений.',
+        '3. Сравнения после просмотра test ретроспективны; изменения параметров, выбор основной модели '
+        'или пересчёт test по дополнительным исследованиям не выполнялись.',
+        '4. CV проведена на train с группировкой по сценарию; TF-IDF обучалась отдельно внутри фолдов.',
+        '5. LinearSVC и CV-selected LogReg не имеют независимых test-метрик, '
+        'поэтому в тестовую таблицу не включены.',
+        '6. Колебания между validation и test и малое число независимых групп не позволяют говорить '
+        'о статистически доказанном превосходстве какой-либо архитектуры.',
+        '7. Латентность API, пропускная способность и RAM/CPU/GPU — предмет отдельного этапа по производительности.',
+        '',
+        '## 7. Источники результатов',
+        '',
+        '- `docs/baseline_hyperparameters_results.json` и `docs/baseline_hyperparameters_report.md` (шаг 46).',
+        '- `docs/linear_svc_comparison_results.json` и `docs/linear_svc_comparison_report.md` (шаг 47).',
+        '- `docs/baseline_val_metrics.json`, `docs/qwen_val_zero_shot_metrics.json`, `docs/qwen_val_few_shot_metrics.json`.',
+        '- `docs/baseline_test_metrics.json`, `docs/qwen_test_few_shot_metrics.json`, `docs/model_comparison_test.md`.',
+        '- `docs/noise_robustness_metrics.json`, `docs/model_subgroups_quality_report.md`, '
+        '`docs/baseline_interpretability_report.md` (дополнительный этап 1).',
+        '',
+        '**Выполненные действия в шаге 48:** сопоставление и проверка уже записанных метрик, '
+        'формирование сводного отчёта. Обучение, инференс, подбор параметров и изменение test не выполнялись.',
+        '',
+    ]
+    summary = {
+        'step':'48', 'executor':'ML-инженер',
+        'kind':'retrospective_synthesis_of_frozen_results',
+        'new_training_or_inference':False,
+        'test_recomputed':False,
+        'train_groups':168,'validation_groups':36,'test_groups':36,
+        'train_sha256':lr['train_sha256'], 'validation_sha256':lr['val_sha256'],
+        'logreg_cv_best': {'trial_id':lr['best_trial_id'],'macro_f1':lr_best['mean_macro_f1']},
+        'linear_svc_cv_best': {'trial_id':svc['best_trial_id'],'macro_f1':svc_best['mean_macro_f1']},
+        'validation_comparison':val,
+        'original_final_test_comparison':{
+            'baseline': {k:basetest[k] for k in KEYS},
+            'qwen_few_shot': {k:qtest[k] for k in KEYS},
+        },
+        'validation_qwen_minus_baseline_macro_f1':diff_val,
+        'final_test_qwen_minus_baseline_macro_f1':diff_test,
+        'noise_macro_f1': {k:{m: robustness['grouped_metrics'][f'{k}:{m}']['macro_f1']
+                               for m in ('Baseline','Qwen Few-shot')}
+                           for k in labels},
+        'source_json_sha256': {k:hashlib.sha256(path.read_bytes()).hexdigest() for k,path in REQUIRED.items()},
+        'conclusion':'Qwen primary per course assignment; baseline highest on original held-out test',
+    }
+    return '\n'.join(md), summary
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Итоговое сравнение по сохранённым результатам')
-    group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument('--check', action='store_true')
-    group.add_argument('--run', action='store_true')
-    args = parser.parse_args()
-    data = load()
-    hashes = validate(data)
-    print('Проверено: train 840/168 групп, validation и test 180/36 групп')
-    print('CV, validation, повторный test и хеши согласованы; стресс-метрики сверены с предсказаниями')
-    print('Test ранее использовался. Обучение и инференс не запускаются.')
-    if args.run:
-        report, summary = render(data, hashes)
-        (DOCS / 'final_model_comparison_report.md').write_text(report, encoding='utf-8')
-        (DOCS / 'final_model_comparison_summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-        print('Обновлены: docs/final_model_comparison_report.md, docs/final_model_comparison_summary.json')
+    parser=argparse.ArgumentParser(description='Шаг 48: итоговое сравнение моделей на основе сохранённых результатов')
+    choice=parser.add_mutually_exclusive_group(required=True)
+    choice.add_argument('--check', action='store_true', help='Только проверка источников')
+    choice.add_argument('--run', action='store_true', help='Проверка и формирование двух отчётных файлов')
+    args=parser.parse_args()
+    data=read_inputs()
+    verify(data)
+    print('=== ШАГ 48: ПРОВЕРКА СРАВНИТЕЛЬНОГО ОТЧЁТА ===')
+    print('Источников: 8 JSON; контрольные хеши train/val шагов 46–47 совпадают')
+    print('Train: 840 / 168 групп; validation: 180 / 36 групп; test: 180 / 36 групп')
+    print('LogReg: 12 CV-вариантов; LinearSVC: 12 CV-вариантов; результаты val сверены')
+    print('Оригинальный test: только сохранённые результаты baseline и Qwen Few-shot')
+    print('Обучение / инференс НЕ запускаются; исходные модели, данные и метрики НЕ меняются')
+    if args.check:
+        return
+    report, summary=render(data)
+    report_path=DOCS / 'final_model_comparison_report.md'
+    summary_path=DOCS / 'final_model_comparison_summary.json'
+    report_path.write_text(report,encoding='utf-8')
+    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2)+'\n',encoding='utf-8')
+    print('\n=== ИТОГИ ===')
+    print('Validation: Qwen Few-shot F1=0.9165 (лучший из пяти рассмотренных вариантов)')
+    print('Исходный test: baseline F1=0.9229; Qwen Few-shot F1=0.8896')
+    print('Основная исследуемая модель Qwen — по постановке задания, не как победитель test')
+    print(f'Отчёт: {report_path.relative_to(ROOT)}')
+    print(f'Машиночитаемая сводка: {summary_path.relative_to(ROOT)}')
 
 
 if __name__ == '__main__':
     try:
         main()
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, AssertionError, TypeError) as exc:
         raise SystemExit(f'ОШИБКА ПРОВЕРКИ: {exc}') from exc

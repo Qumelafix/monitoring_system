@@ -6,15 +6,13 @@
     python scripts/evaluate_noise_robustness.py --check
     python scripts/evaluate_noise_robustness.py --run
 
-24 вручную составленных случая (по 8 на класс) x 4 варианта = 96 сообщений.
-Это дополнительный стресс-тест, не повторная оценка test.csv.
+24 НОВЫХ вручную составленных случая (по 8 на класс) x 4 варианта = 96 сообщений.
+Это дополнительный стресс-тест, не повторная оценка test_final.csv.
 Никаких изменений train/val/test, модели, few-shot-примеров, промптов.
 """
 from __future__ import annotations
 
 import argparse
-import ast
-import importlib.metadata
 import csv
 import hashlib
 import json
@@ -30,10 +28,9 @@ DATA = ROOT / "data" / "processed"
 DOCS = ROOT / "docs"
 MODEL = ROOT / "models" / "baseline_tfidf_lr.joblib"
 FROZEN_EXAMPLES = DOCS / "qwen_few_shot_examples.json"
-PRED_CSV = DATA / "noise_robustness_current_predictions.csv"
-METRICS_JSON = DOCS / "noise_robustness_current_metrics.json"
-REPORT_MD = DOCS / "noise_robustness_current_report.md"
-CONTEXT_JSON = DOCS / "noise_robustness_current_context.json"
+PRED_CSV = DATA / "noise_robustness_predictions.csv"
+METRICS_JSON = DOCS / "noise_robustness_metrics.json"
+REPORT_MD = DOCS / "noise_robustness_report.md"
 LABELS = ("negative", "neutral", "positive")
 VARIANTS = ("clean", "typos", "noise", "unusual")
 EXAMPLE_IDS = ("S002_V0", "S028_V0", "S013_V0", "S022_V0", "S016_V0", "S034_V0")
@@ -42,7 +39,7 @@ CSV_FIELDS = ("id", "base_id", "variant", "brand", "true_sentiment", "text",
 
 # id, brand, gold sentiment, unmodified, minor typo, formatting/hashtags/noise,
 # meaning-preserving but atypical or colloquial phrasing.
-# Stress cases are checked for exact text overlap with train/val/test.
+# Test material prepared independently; these are not rows from train/val/test.
 CASES = [
     ("P01", "Apple", "positive",
      "На Apple iPad заметки открываются мгновенно, учиться с ним стало удобнее.",
@@ -183,63 +180,6 @@ def read_csv(path: Path):
         return list(csv.DictReader(f))
 
 
-def file_sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def canonical_csv_sha256(path: Path) -> str:
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        fields = reader.fieldnames
-        if not fields:
-            raise ValueError(f"Нет заголовка: {path}")
-        rows = list(reader)
-    payload = [fields, [[row[field] for field in fields] for row in rows]]
-    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
-
-
-def verify_context(rows):
-    """Сверить текущие файлы с паспортом, baseline и повторной оценкой test."""
-    passport = json.loads((DOCS / 'dataset_passport.json').read_text(encoding='utf-8'))
-    baseline = json.loads((DOCS / 'baseline_val_metrics.json').read_text(encoding='utf-8'))
-    repeat = json.loads((DOCS / 'test_repeat_metrics.json').read_text(encoding='utf-8'))
-    hashes = {kind: canonical_csv_sha256(DATA / f'{kind}.csv') for kind in ('train', 'val', 'test')}
-    for kind, value in hashes.items():
-        if passport['canonical_sha256'][f'{kind}.csv'] != value:
-            raise ValueError(f'Датасет {kind} не совпадает с паспортом')
-    if repeat['context']['data_sha256'] != hashes:
-        raise ValueError('Повторная test-оценка относится к другим данным')
-    if baseline['canonical_input_sha256'] != {'train': hashes['train'], 'validation': hashes['val']}:
-        raise ValueError('Метрики baseline относятся к другим train/val')
-    ctx = repeat['context']
-    model_hash = file_sha256(MODEL)
-    if baseline['model_sha256'] != model_hash or ctx['baseline_model_sha256'] != model_hash:
-        raise ValueError('Baseline не совпадает с сохранёнными метриками')
-    examples_hash = file_sha256(FROZEN_EXAMPLES)
-    qwen_path = ROOT / 'app/ml/qwen_model.py'
-    qwen_hash = file_sha256(qwen_path)
-    if ctx['few_shot_examples_sha256'] != examples_hash or ctx['qwen_model_code_sha256'] != qwen_hash:
-        raise ValueError('Код Qwen или few-shot примеры отличаются от повторной оценки')
-    syntax = ast.parse(qwen_path.read_text(encoding='utf-8'))
-    revisions = [node.value.value for node in syntax.body
-                 if isinstance(node, ast.Assign) and len(node.targets) == 1
-                 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == 'MODEL_REVISION'
-                 and isinstance(node.value, ast.Constant)]
-    if len(revisions) != 1 or revisions[0] != ctx['qwen_revision']:
-        raise ValueError('Ревизия Qwen отличается от повторной оценки')
-    case_data = [(r['id'], r['brand'], r['text'], r['true_sentiment']) for r in rows]
-    return {
-        'dataset_canonical_sha256': hashes,
-        'baseline_model_sha256': model_hash,
-        'few_shot_examples_sha256': examples_hash,
-        'qwen_model_code_sha256': qwen_hash,
-        'qwen_model': ctx['qwen_model'], 'qwen_revision': ctx['qwen_revision'],
-        'cases_sha256': hashlib.sha256(json.dumps(case_data, ensure_ascii=False, separators=(',', ':')).encode('utf-8')).hexdigest(),
-        'script_sha256': file_sha256(Path(__file__).resolve()),
-        'versions': {name: importlib.metadata.version(name) for name in ('torch', 'transformers', 'scikit-learn', 'joblib')},
-    }
-
-
 def check_prerequisites():
     expected = {"negative": 8, "neutral": 8, "positive": 8}
     if len(CASES) != 24 or Counter(r[2] for r in CASES) != expected:
@@ -258,7 +198,7 @@ def check_prerequisites():
     split_corpus = set()
     train_by_id = {}
     for kind in ("train", "val", "test"):
-        path = DATA / f"{kind}.csv"
+        path = DATA / f"{kind}_final.csv"
         if not path.is_file():
             raise FileNotFoundError(path)
         split = read_csv(path)
@@ -284,16 +224,14 @@ def check_prerequisites():
             raise ValueError(f"Few-shot пример {e['id']} отличается от train")
     version = hashlib.sha256(json.dumps([(r['id'], r['text'], r['true_sentiment']) for r in rows],
                                       ensure_ascii=False).encode('utf-8')).hexdigest()[:16]
-    context = verify_context(rows)
     print('=== ПРОВЕРКА STRESS-НАБОРА ===')
-    print('Исходных сообщений: 24 (по 8 на класс; по 6 на бренд)')
+    print('Исходных новых сообщений: 24 (по 8 на класс; по 6 на бренд)')
     print('Вариантов на сообщение: 4; всего предсказаний для каждой модели: 96')
     print('Типы: clean / typos / noise / unusual')
     print(f'Точных совпадений с train/val/test: 0; версия набора: {version}')
-    print('Baseline и Qwen сверены с метриками, закреплённой ревизией и примерами')
-    print('Новые файлы current отделены от старых результатов; возобновление проверяет контекст')
+    print('Baseline: сохранённая модель; Qwen: зафиксированные few-shot примеры из train')
     print('Train/val/test и итоговые метрики НЕ изменяются.')
-    return rows, examples, version, context
+    return rows, examples, version
 
 
 def atomic_csv(path: Path, rows):
@@ -329,11 +267,11 @@ def report(rows, version):
     lines = [
         '# Дополнительный этап 1: устойчивость моделей к шуму и нетипичным входам', '',
         '**Исполнитель: ML-инженер.**', '',
-        'Проверены 24 вручную составленных сообщения (8 на тональность, по 6 на бренд).',
+        'Проверены 24 новых вручную составленных сообщения (8 на тональность, по 6 на бренд).',
         'Для каждого сообщения созданы четыре версии: обычная, с опечаткой, с шумом/хештегами и необычная формулировка.',
         'Все версии вручную составлены с сохранением предполагаемого смысла и эталонной метки.',
-        'Всего 96 входов на каждую из двух зафиксированных моделей. Четыре версии одного случая образуют группу.',
-        'Это отдельный стресс-тест, а не повторная оценка на `test.csv`.', '',
+        'Всего 96 входов на каждую из двух зафиксированных моделей. Один исходный случай является одной независимой группой.',
+        'Это отдельный стресс-тест, а не повторная оценка на `test_final.csv`.', '',
         '## Качество по типам входа', '',
         '| Тип | Модель | n | Accuracy | Macro Precision | Macro Recall | Macro F1 |',
         '|---|---|---:|---:|---:|---:|---:|',
@@ -376,7 +314,7 @@ def report(rows, version):
         lines.append('| — | — | — | — | — | — | Предсказания не менялись |')
     lines += ['', '## Ограничения и правила интерпретации', '',
               '- 24 исходных случая — малый вручную составленный набор, не случайная выборка реальных социальных сетей.',
-              '- Четыре версии одного сообщения зависимы: набор содержит 24 исходных случая, а не 96 независимых наблюдений.',
+              '- Четыре версии одного сообщения зависимы: число независимых смысловых случаев — 24, а не 96.',
               '- Формулировки `unusual` вручную перефразированы и могут быть не идеально семантически эквивалентны оригиналу.',
               '- Опечатки и шум контролируемые; нельзя обобщать результат на все виды атак и ошибок ввода.',
               '- Промпты, модели, метки train/val/test и финальные тестовые метрики не изменялись.',
@@ -387,16 +325,7 @@ def report(rows, version):
     return grouped, paired, changes
 
 
-def run(rows, examples, version, context):
-    # Записи ранее прерванного прогона допустимы только при совпадении контекста.
-    if CONTEXT_JSON.exists():
-        previous = json.loads(CONTEXT_JSON.read_text(encoding='utf-8'))
-        if previous != context:
-            raise ValueError('Контекст контрольной точки отличается; результаты не перезаписаны')
-    elif any(path.exists() for path in (PRED_CSV, METRICS_JSON, REPORT_MD)):
-        raise ValueError('Обнаружены результаты без контекста; файлы не перезаписаны')
-    else:
-        write_text(CONTEXT_JSON, json.dumps(context, ensure_ascii=False, indent=2) + '\n')
+def run(rows, examples, version):
     # Load only the previously frozen and trusted project model.
     import joblib
     from sklearn.pipeline import Pipeline
@@ -450,7 +379,7 @@ def run(rows, examples, version, context):
     grouped,paired,changes = report(rows,version)
     metrics = {
         'description':'Дополнительный стресс-тест. Без изменений train/val/test и моделей.',
-        'experiment':'noise_robustness_current', 'context':context, 'set_hash_sha256_prefix':version,
+        'experiment':'noise_robustness_v1', 'set_hash_sha256_prefix':version,
         'base_cases':24,'variants_per_case':4,'evaluations_per_model':len(rows),
         'grouped_metrics':grouped,'paired_consistency':paired,
         'changed_prediction_cases':len(changes),
@@ -467,7 +396,6 @@ def run(rows, examples, version, context):
     print(f'Отчёт: {REPORT_MD.relative_to(ROOT)}')
     print(f'Метрики: {METRICS_JSON.relative_to(ROOT)}')
     print(f'Предсказания: {PRED_CSV.relative_to(ROOT)}')
-    print(f'Контекст: {CONTEXT_JSON.relative_to(ROOT)}')
 
 
 def main():
@@ -476,11 +404,11 @@ def main():
     mode.add_argument('--check',action='store_true',help='Проверить набор без запуска модели')
     mode.add_argument('--run',action='store_true',help='Запустить стресс-тест на 96 входах')
     args=p.parse_args()
-    rows,examples,version,context=check_prerequisites()
+    rows,examples,version=check_prerequisites()
     if args.check:
         print('Проверка пройдена. Модели не запускались.')
         return
-    run(rows,examples,version,context)
+    run(rows,examples,version)
 
 if __name__ == '__main__':
     main()

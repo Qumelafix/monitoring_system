@@ -1,22 +1,21 @@
 {
-  "kind": "retrospective_comparison",
+  "step": "48",
   "executor": "ML-инженер",
-  "training_or_inference_by_this_script": false,
-  "test_is_repeat_and_previously_seen": true,
-  "canonical_dataset_sha256": {
-    "train": "9dca57174c52c4a44bebfd87dd3bcafb9e35da2ae53df1803cf128834f38a6ba",
-    "val": "174ef3368f6e84ef921abe67d2cb7206472e91b351bcc003aa9d6c8b2c83d014",
-    "test": "8477e06bf716dbbaa8f833dabd775b3afd4bd159d4e72af1cb7ca8965cf690e3"
-  },
+  "kind": "retrospective_synthesis_of_frozen_results",
+  "new_training_or_inference": false,
+  "test_recomputed": false,
+  "train_groups": 168,
+  "validation_groups": 36,
+  "test_groups": 36,
+  "train_sha256": "83e91d19b6c94aa306f77d9a93e5456dd86410fe848dfea31d92eb533a9902ff",
+  "validation_sha256": "04baea2a69d306df7af0601ab38e8620a183dee542813abb67da472bebe3bb59",
   "logreg_cv_best": {
     "trial_id": "w1_min1_C10",
-    "macro_f1": 0.8955773284132984,
-    "std": 0.02815567924835128
+    "macro_f1": 0.895542363108082
   },
   "linear_svc_cv_best": {
     "trial_id": "svc_w1_min1_C10",
-    "macro_f1": 0.901293117741471,
-    "std": 0.038434258602491354
+    "macro_f1": 0.9001513273717712
   },
   "validation_comparison": {
     "Original baseline (fixed)": {
@@ -65,204 +64,49 @@
       "macro_f1": 0.8885464817668206
     }
   },
-  "repeat_test_comparison": {
+  "original_final_test_comparison": {
     "baseline": {
-      "accuracy": 0.9222222222222223,
-      "macro_precision": 0.9229143492769745,
-      "macro_recall": 0.9229143492769745,
-      "macro_f1": 0.9229143492769745,
-      "errors": 14,
-      "confusion_matrix": [
-        [
-          54,
-          2,
-          4
-        ],
-        [
-          0,
-          56,
-          2
-        ],
-        [
-          6,
-          0,
-          56
-        ]
-      ],
-      "per_class": {
-        "negative": {
-          "precision": 0.9,
-          "recall": 0.9,
-          "f1-score": 0.9,
-          "support": 60.0
-        },
-        "neutral": {
-          "precision": 0.9655172413793104,
-          "recall": 0.9655172413793104,
-          "f1-score": 0.9655172413793104,
-          "support": 58.0
-        },
-        "positive": {
-          "precision": 0.9032258064516129,
-          "recall": 0.9032258064516129,
-          "f1-score": 0.9032258064516129,
-          "support": 62.0
-        },
-        "accuracy": 0.9222222222222223,
-        "macro avg": {
-          "precision": 0.9229143492769745,
-          "recall": 0.9229143492769745,
-          "f1-score": 0.9229143492769745,
-          "support": 180.0
-        },
-        "weighted avg": {
-          "precision": 0.9222222222222223,
-          "recall": 0.9222222222222223,
-          "f1-score": 0.9222222222222223,
-          "support": 180.0
-        }
-      }
+      "accuracy": 0.922222,
+      "macro_precision": 0.922914,
+      "macro_recall": 0.922914,
+      "macro_f1": 0.922914
     },
     "qwen_few_shot": {
-      "accuracy": 0.8888888888888888,
-      "macro_precision": 0.8930064188684878,
-      "macro_recall": 0.8899147200593251,
-      "macro_f1": 0.8895562971202571,
-      "errors": 20,
-      "confusion_matrix": [
-        [
-          54,
-          3,
-          3
-        ],
-        [
-          1,
-          54,
-          3
-        ],
-        [
-          1,
-          9,
-          52
-        ]
-      ],
-      "per_class": {
-        "negative": {
-          "precision": 0.9642857142857143,
-          "recall": 0.9,
-          "f1-score": 0.9310344827586207,
-          "support": 60.0
-        },
-        "neutral": {
-          "precision": 0.8181818181818182,
-          "recall": 0.9310344827586207,
-          "f1-score": 0.8709677419354839,
-          "support": 58.0
-        },
-        "positive": {
-          "precision": 0.896551724137931,
-          "recall": 0.8387096774193549,
-          "f1-score": 0.8666666666666667,
-          "support": 62.0
-        },
-        "accuracy": 0.8888888888888888,
-        "macro avg": {
-          "precision": 0.8930064188684878,
-          "recall": 0.8899147200593251,
-          "f1-score": 0.8895562971202571,
-          "support": 180.0
-        },
-        "weighted avg": {
-          "precision": 0.8938771956013336,
-          "recall": 0.8888888888888888,
-          "f1-score": 0.8895085073950479,
-          "support": 180.0
-        }
-      }
+      "accuracy": 0.888889,
+      "macro_precision": 0.893006,
+      "macro_recall": 0.889915,
+      "macro_f1": 0.889556
+    }
+  },
+  "validation_qwen_minus_baseline_macro_f1": 0.07054659330346524,
+  "final_test_qwen_minus_baseline_macro_f1": -0.033358,
+  "noise_macro_f1": {
+    "clean": {
+      "Baseline": 0.916503,
+      "Qwen Few-shot": 1.0
     },
-    "paired": {
-      "qwen_fixed": 9,
-      "qwen_new_errors": 15,
-      "common_errors": 5
+    "typos": {
+      "Baseline": 0.872059,
+      "Qwen Few-shot": 1.0
+    },
+    "noise": {
+      "Baseline": 0.916503,
+      "Qwen Few-shot": 1.0
+    },
+    "unusual": {
+      "Baseline": 0.708333,
+      "Qwen Few-shot": 0.95817
     }
   },
   "source_json_sha256": {
-    "lr": "51b3bdbc18e38ccc8b364565b60620c81b8f8bb16a5c04ad37c16e115061c714",
-    "svc": "6d3ddce2d8952a36edbd913b457d42f950d79a4e3258761dd65889b377832171",
-    "baseline_val": "e6d4a2dc25a3e9f20b6cdc3843c0b0bebd5440140e8fd923fd3bac19466a638d",
-    "qwen_zero": "172b595e1b8df4076078f865b3ad08e7e183e2fce7bc508685d50da3afa7c1d0",
-    "qwen_few": "055c82214145bfb5b3d417ceb70046f0cfa388c8d7e6a3b30a4ea5668eae3360",
-    "test": "cd30d69f5088f73047a8fe17ecc71888251f03e57001b97baa525f12fb15e574",
-    "passport": "83e9663e8f6ca5db72e8b9d4174a3e946471dc6b2ec9d46f20256f4740853332",
-    "stress": "858426f60ac0f9930931f9de0494f2caf50cd43dafb419dd3f1b89c6009bd068",
-    "stress_context": "d31c9f577b961fc27f831d76190cff6fe9f473d60969558032396158e5396f59"
+    "lr_study": "431e985869cce844baefc887a3d0c86cb03205e739db921e0c6724e350033573",
+    "svc_study": "ba3e1c6f41c36f7c0b35f6e09243689d11e97ea0b7397c5d6c12d4f94cca91e9",
+    "baseline_val": "29114106aaefaef31c9a147063f9a6e429454e9bc04fcf7f00cda9f707812053",
+    "qwen_zero_val": "975334d8a48edcde8ceff06ab2823f135d2bdf365b3dc527af1154f83b50977b",
+    "qwen_few_val": "c42c44d9c00c847e87bc366ae9d14556f7fb02633c8c80022ba428be6dc6ebc7",
+    "baseline_test": "d76f6f5630f94517e2adb0ca40f6eab97147440491a8d0b1e474864557df7408",
+    "qwen_few_test": "043e520586565ccd37032046ff912ae34a0a5dd4c1cea680490afc214088fbd0",
+    "robustness": "97be2d4dde50775545408d15cf97fdfe5b5410e9b5801b45fe441434899344ec"
   },
-  "robustness_included": true,
-  "robustness_grouped_metrics": {
-    "clean:Baseline": {
-      "n": 24,
-      "correct": 22,
-      "accuracy": 0.916667,
-      "macro_precision": 0.921296,
-      "macro_recall": 0.916667,
-      "macro_f1": 0.916503
-    },
-    "clean:Qwen Few-shot": {
-      "n": 24,
-      "correct": 24,
-      "accuracy": 1.0,
-      "macro_precision": 1.0,
-      "macro_recall": 1.0,
-      "macro_f1": 1.0
-    },
-    "typos:Baseline": {
-      "n": 24,
-      "correct": 21,
-      "accuracy": 0.875,
-      "macro_precision": 0.873677,
-      "macro_recall": 0.875,
-      "macro_f1": 0.872059
-    },
-    "typos:Qwen Few-shot": {
-      "n": 24,
-      "correct": 24,
-      "accuracy": 1.0,
-      "macro_precision": 1.0,
-      "macro_recall": 1.0,
-      "macro_f1": 1.0
-    },
-    "noise:Baseline": {
-      "n": 24,
-      "correct": 22,
-      "accuracy": 0.916667,
-      "macro_precision": 0.921296,
-      "macro_recall": 0.916667,
-      "macro_f1": 0.916503
-    },
-    "noise:Qwen Few-shot": {
-      "n": 24,
-      "correct": 24,
-      "accuracy": 1.0,
-      "macro_precision": 1.0,
-      "macro_recall": 1.0,
-      "macro_f1": 1.0
-    },
-    "unusual:Baseline": {
-      "n": 24,
-      "correct": 17,
-      "accuracy": 0.708333,
-      "macro_precision": 0.708333,
-      "macro_recall": 0.708333,
-      "macro_f1": 0.708333
-    },
-    "unusual:Qwen Few-shot": {
-      "n": 24,
-      "correct": 23,
-      "accuracy": 0.958333,
-      "macro_precision": 0.962963,
-      "macro_recall": 0.958333,
-      "macro_f1": 0.95817
-    }
-  },
-  "robustness_predictions_sha256": "d36aed99d285c5bf511b3563ebcbdb3250d5d7c561c461b0d6a8606735ce3298"
+  "conclusion": "Qwen primary per course assignment; baseline highest on original held-out test"
 }

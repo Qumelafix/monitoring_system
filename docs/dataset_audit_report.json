@@ -1,5 +1,5 @@
 {
-  "source": "data/raw/synthetic_brand_reviews_draft.csv",
+  "source": "data/raw/synthetic_brand_reviews_draft_v2.csv",
   "records": 1200,
   "groups": 240,
   "unique_normalized_texts": 1200,

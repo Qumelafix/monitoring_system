@@ -16,7 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 QUEUE = Path("data/processed/dataset_review_queue.csv")
-DRAFT = Path("data/raw/synthetic_brand_reviews_draft.csv")
+DRAFT = Path("data/raw/synthetic_brand_reviews_draft_v2.csv")
 REQUIRED_QUEUE = {
     "id", "group_id", "brand", "sentiment", "original_text",
     "generated_text", "warnings", "priority", "decision",
