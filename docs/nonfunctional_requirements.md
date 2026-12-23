@@ -2,7 +2,7 @@
 
 **Исполнитель:** инженер интеграции; пороги согласованы с ML-инженером (решение оставлено за
 инженером интеграции в рамках требований задания, 20.12.2026).
-**Проверка:** `scripts/benchmark_api.py`, результаты и сравнение — `docs/api_performance_report.md`.
+**Проверка:** `scripts/benchmark_api.py`; результаты — `docs/api_performance_report.md` (CPU, до добавления оценки Qwen) и `docs/api_performance_pinned_report.md` (MPS, с оценкой Qwen).
 
 ## Обоснование порогов
 
