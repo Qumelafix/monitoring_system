@@ -168,8 +168,9 @@ def create_app(
             label, confidence = service.predict_baseline(request.text)
             mode = None
         else:
-            label = service.predict_qwen(request.text, request.brand.value, request.mode.value)
-            confidence = None
+            label, confidence = service.predict_qwen_with_confidence(
+                request.text, request.brand.value, request.mode.value
+            )
             mode = request.mode
         inference_ms = round((time.perf_counter() - start) * 1000, 2)
 

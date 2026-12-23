@@ -149,7 +149,7 @@ curl -X POST http://127.0.0.1:8000/predict \
 ```
 
 ```json
-{"brand": "Huawei", "sentiment": "positive", "model": "qwen", "mode": "few-shot", "confidence": null}
+{"brand": "Huawei", "sentiment": "positive", "model": "qwen", "mode": "few-shot", "confidence": 0.91}
 ```
 
 Пример (baseline):
@@ -166,8 +166,9 @@ curl -X POST http://127.0.0.1:8000/predict \
 
 - В Windows (Git Bash, PowerShell) curl может передать кириллицу не в UTF-8 — сервер ответит
   «There was an error parsing the body». Удобнее проверять через Swagger UI (`/docs`) или `scripts/smoke_api.py`.
-- `confidence` — вероятность предсказанного класса по логистической регрессии; есть только у baseline.
-  Для Qwen всегда `null`: модель возвращает только метку, уверенность не рассчитывается.
+- `confidence` для baseline — вероятность предсказанного класса по логистической регрессии.
+  Для Qwen — относительная оценка сгенерированной метки среди трёх вариантов,
+  не откалиброванная как вероятность правильности. Значение 0.91 выше — пример.
 - Few-shot использует шесть зафиксированных примеров из `docs/qwen_few_shot_examples.json`
   в исходном порядке (см. `docs/ml_integration_contract.md`).
 

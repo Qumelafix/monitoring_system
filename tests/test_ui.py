@@ -41,13 +41,13 @@ class TestStreamlitApp(unittest.TestCase):
 
     def test_baseline_result_with_confidence(self):
         post = mock.Mock(return_value=fake_response(200, {
-            "brand": "Apple", "sentiment": "positive", "model": "baseline", "mode": None, "confidence": 0.8,
+            "brand": "Apple", "sentiment": "positive", "model": "baseline", "mode": None, "confidence": 0.8049,
         }))
         at = self.run_app(post, "Отличный телефон")
         sent = post.call_args.kwargs["json"]
         self.assertEqual(sent, {"text": "Отличный телефон", "brand": "Apple", "model": "baseline"})
         self.assertTrue(any("Позитивная" in s.value for s in at.success))
-        self.assertEqual(at.metric[0].value, "80%")
+        self.assertEqual(at.metric[0].value, "80.49%")
 
     def test_qwen_sends_mode_and_hides_confidence(self):
         post = mock.Mock(return_value=fake_response(200, {
@@ -57,6 +57,15 @@ class TestStreamlitApp(unittest.TestCase):
         self.assertEqual(post.call_args.kwargs["json"]["mode"], "few-shot")
         self.assertTrue(any("Негативная" in e.value for e in at.error))
         self.assertEqual(len(at.metric), 0)
+
+    def test_qwen_result_with_uncalibrated_score(self):
+        post = mock.Mock(return_value=fake_response(200, {
+            "brand": "Apple", "sentiment": "negative", "model": "qwen",
+            "mode": "few-shot", "confidence": 0.7567,
+        }))
+        at = self.run_app(post, "Ужасно", model_index=1, mode_index=1)
+        self.assertEqual(at.metric[0].value, "75.67%")
+        self.assertTrue(any("не откалибрована" in c.value for c in at.caption))
 
     def test_api_unavailable(self):
         post = mock.Mock(side_effect=requests.exceptions.ConnectionError())
