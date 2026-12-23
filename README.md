@@ -29,18 +29,59 @@ Apple, Samsung, Xiaomi, Huawei.
 
 ## Структура репозитория
 
+### С чего начать
+
+**Главный файл — `app/api/main.py`**: это сервер, через него проходит каждый запрос. Чтобы понять программу,
+достаточно прочитать файлы в таком порядке:
+
+| № | Файл | За что отвечает |
+|---|---|---|
+| 1 | `app/api/main.py` | Точка входа сервера: адреса `/health` и `/predict`, выбор модели, обработка ошибок |
+| 2 | `app/api/schemas.py` | Какие поля принимает и возвращает API, проверка ввода |
+| 3 | `app/api/model_service.py` | Загружает модели один раз и вызывает нужную |
+| 4 | `app/ml/qwen_model.py` | Qwen: промпт, примеры в промпте, генерация ответа |
+| 5 | `app/ml/qwen_confidence.py` | Относительная оценка ответа Qwen (не вероятность правильности) |
+| 6 | `app/ui/streamlit_app.py` | Точка входа интерфейса: страница в браузере, сама моделей не загружает |
+| 7 | `app/api/request_log.py` | Журнал запросов `logs/requests.jsonl` |
+
+### Путь одного запроса
+
+```text
+Браузер
+  → app/ui/streamlit_app.py          форма: текст, бренд, модель
+  → app/api/main.py                  POST /predict; ввод проверяет schemas.py
+  → app/api/model_service.py         выбор и загрузка модели
+      ├─ baseline → models/baseline_tfidf_lr.joblib
+      └─ qwen     → app/ml/qwen_model.py (метка) + app/ml/qwen_confidence.py (оценка)
+                    примеры для few-shot: docs/qwen_few_shot_examples.json
+  → app/api/main.py                  запись в журнал и ответ JSON
+  → app/ui/streamlit_app.py          показ результата
+```
+
+### Остальные папки
+
 | Путь | Содержимое |
 |---|---|
-| `app/api/` | REST API на FastAPI: `main.py` (эндпоинты), `schemas.py` (Pydantic-схемы), `model_service.py` (загрузка моделей), `request_log.py` (журнал запросов) |
+| `models/` | Обученный baseline (TF-IDF + Logistic Regression). Веса Qwen в репозитории не хранятся, скачиваются с Hugging Face |
+| `data/raw/` | Каталог сценариев и черновики датасета |
+| `data/processed/` | Финальный датасет `brand_sentiment_final.csv`, его части `train_final.csv`, `val_final.csv`, `test_final.csv` и предсказания моделей |
+| `docs/` | Постановка задачи, требования, описание данных, отчёты и метрики |
+| `tests/` | Автоматические тесты: API, интерфейс, Qwen |
 | `docker/`, `docker-compose.yml` | Образы API и UI, запуск системы одной командой |
 | `.github/workflows/ci.yml` | CI: тесты и сборка Docker-образов |
-| `app/ui/streamlit_app.py` | Веб-интерфейс Streamlit, обращается к API по HTTP |
-| `app/ml/qwen_model.py` | Классификатор Qwen (zero-shot / few-shot) |
-| `models/baseline_tfidf_lr.joblib` | Сохранённый baseline (TF-IDF + Logistic Regression) |
-| `data/` | Синтетический датасет: `raw/` — черновики, `processed/` — финальные train/val/test |
-| `docs/` | Паспорт датасета, EDA, отчёты по моделям, контракт ML-интеграции |
-| `scripts/` | Скрипты подготовки данных, обучения, оценки и smoke-теста API |
-| `tests/` | Автоматические тесты (`unittest`) |
+
+### Скрипты
+
+Для работы программы `scripts/` не нужны: ими готовили данные, обучали и проверяли модели.
+
+| Задача | Файлы в `scripts/` |
+|---|---|
+| Сценарии и черновики данных | `generate_data_v2.py`, `extend_pilot.py`, `build_scenario_catalog.py`, `add_scenarios_*.py`, `review_scenarios.py`, `generate_1200_draft_v2.py` |
+| Проверка и сборка датасета | `audit_draft_1200.py`, `review_generated.py`, `validate_dataset.py`, **`finalize_dataset.py`** (создаёт финальные файлы) |
+| Анализ данных | `eda_final.py`, `analyze_data_subgroups.py` |
+| Обучение baseline | **`train_baseline.py`** (создаёт файл модели), `run_baseline_hyperparameter_study.py` |
+| Оценка моделей | `evaluate_qwen.py`, **`evaluate_final_test.py`** (итог на test), `evaluate_linear_svc.py`, `evaluate_model_subgroups.py`, `evaluate_noise_robustness.py`, `compare_validation_models.py`, `build_final_model_comparison.py`, `analyze_baseline_interpretability.py` |
+| Скорость и проверка API | `smoke_api.py`, `benchmark_api.py`, `measure_startup.py`, `benchmark_ml_performance.py` |
 
 ## Запуск
 
