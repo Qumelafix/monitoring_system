@@ -138,6 +138,19 @@ class ModelService:
             confidence = float(probabilities[classes.index(label)])
         return label, confidence
 
+    def predict_qwen_with_confidence(self, text: str, brand: str, mode: str) -> tuple[str, float]:
+        """Возвращает сгенерированную метку и некалиброванную оценку Qwen."""
+        from app.ml.qwen_confidence import predict_with_confidence
+
+        model = self._get_qwen()
+        with self._qwen_generate_lock:
+            try:
+                label, confidence, _scores = predict_with_confidence(model, text, brand, mode)
+                return label, confidence
+            except ValueError as exc:
+                logger.warning("qwen output or confidence invalid: %s", exc)
+                raise ModelOutputError("qwen") from exc
+
     def predict_qwen(self, text: str, brand: str, mode: str) -> str:
         model = self._get_qwen()
         with self._qwen_generate_lock:
