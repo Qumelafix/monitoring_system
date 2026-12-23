@@ -56,7 +56,7 @@ S078_V3,scenario_078,Apple,"Кто-нибудь смотрел состояни�
 S078_V4,scenario_078,Apple,На iPhone от Apple в настройках есть пункт с состоянием аккумулятора. Можно проверить в любой момент.,positive,neutral,LinearSVC_CV_selected
 S083_V0,scenario_083,Apple,"Обратился в сервис Apple из-за неисправной кнопки, а диагностику переносили уже два раза. Очень неприятно.",negative,negative,LinearSVC_CV_selected
 S083_V1,scenario_083,Apple,"Сервис Apple опять разводилово! Уже второй раз переносят диагностику, кнопка все та же проблема. Очень обидно, когда на Apple надеешься.",negative,negative,LinearSVC_CV_selected
-S083_V2,scenario_083,Apple,"Я в полном шоке от сервиса Apple. Дважды привозил устройство, дважды мне говорили, что всё нормально. Кнопка по-прежнему не работает. Это просто кошмар!",negative,negative,LinearSVC_CV_selected
+S083_V2,scenario_083,Apple,"Я в полном вордере от сервиса Apple. Дважды привезли, дважды сказали, что все нормально. Кнопка по-прежнему не работает. Это просто кошмар!",negative,negative,LinearSVC_CV_selected
 S083_V3,scenario_083,Apple,"Apple, вы серьёзно? Кнопка не работает, а в сервисе уже дважды переносили диагностику! Когда её вообще посмотрят?",negative,negative,LinearSVC_CV_selected
 S083_V4,scenario_083,Apple,"Сервис Apple, что за движок? Переносили диагностику дважды, а проблема осталась. Больше никогда не доверю им свое оборудование.",negative,negative,LinearSVC_CV_selected
 S088_V0,scenario_088,Samsung,"Пульт телевизора Samsung непривычный, зато сам телевизор показывает потрясающую картинку.",positive,negative,LinearSVC_CV_selected

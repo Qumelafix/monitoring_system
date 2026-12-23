@@ -1,13 +1,9 @@
 {
   "model": "TF-IDF (word 1-2 grams) + LogisticRegression",
-  "train_file": "data/processed/train.csv",
-  "validation_file": "data/processed/val.csv",
+  "train_file": "data/processed/train_final.csv",
+  "validation_file": "data/processed/val_final.csv",
   "test_evaluated": false,
   "seed": 42,
-  "canonical_input_sha256": {
-    "train": "9dca57174c52c4a44bebfd87dd3bcafb9e35da2ae53df1803cf128834f38a6ba",
-    "validation": "174ef3368f6e84ef921abe67d2cb7206472e91b351bcc003aa9d6c8b2c83d014"
-  },
   "train_rows": 840,
   "val_rows": 180,
   "train_groups": 168,
@@ -106,9 +102,8 @@
   },
   "limitations": [
     "Данные синтетические; результат на val не показывает качество на реальных соцсетях.",
-    "Часть меток подтверждена человеком при видимой исходной разметке.",
+    "Часть сообщений имеет только автоматическую проверку меток.",
     "Выборки разделены по group_id, а не по отдельным сообщениям.",
     "Тестовая выборка не используется при обучении и подборе модели."
-  ],
-  "model_sha256": "c9b564c8714edfecc9ccbe7d576e4fd395a5d5f2b4b2adf2a49aa40f34fca6b2"
+  ]
 }

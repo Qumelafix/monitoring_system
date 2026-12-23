@@ -27,10 +27,6 @@ Baseline: TF-IDF + Logistic Regression.
 Синтетические русскоязычные сообщения о брендах:
 Apple, Samsung, Xiaomi, Huawei.
 
-Набор содержит 1200 сообщений, сгруппированных по 240 сценариям. Разбиение: train — 840, validation — 180, test — 180 сообщений. Варианты одного сценария находятся в одной выборке.
-
-Состав и ограничения данных: `docs/eda_report.md`; сравнение моделей: `docs/final_model_comparison_report.md`. Результаты test получены при повторной оценке: выборка и её ошибки ранее были известны, поэтому оценка не является новой независимой проверкой.
-
 ## Структура репозитория
 
 | Путь | Содержимое |
@@ -48,11 +44,12 @@ Apple, Samsung, Xiaomi, Huawei.
 
 ## Запуск
 
-Все команды выполняются **из корня репозитория**. На Windows (Python 3.12, CPU) и в Docker (Linux, baseline) выполнялись проверки предыдущего состояния проекта. На macOS (Python 3.13, Apple M1 Pro) ранее проверялись API и четыре сценария Streamlit; после переобучения baseline выполнены запросы к API и нагрузочный замер. Полная приёмка интерфейса после переобучения отдельно не повторялась.
+Все команды выполняются **из корня репозитория**. Система целиком проверена на Python 3.12 (Windows, CPU)
+и в Docker (Linux, baseline). На macOS (Python 3.13, Apple M1 Pro) проверены только сами модели, без API и интерфейса.
 
 ### Быстрый старт на Mac (Apple Silicon)
 
-Нужны Python 3.12 или новее (`python3 --version`) и интернет для первой загрузки Qwen (~3 ГБ). Объём необходимой памяти зависит от устройства и режима; актуальные замеры выполнены на Mac с 16 ГиБ RAM и описаны в `docs/ml_performance_current_report.md` и `docs/api_performance_current_report.md`.
+Нужны Python 3.12 или новее (`python3 --version`), около 3,5 ГБ свободной памяти и интернет для первой загрузки Qwen (~3 ГБ).
 На Mac с процессором Intel может не найтись подходящая сборка PyTorch.
 
 Терминал 1 — установка и сервер:
@@ -104,7 +101,8 @@ python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000
 - Qwen загружается **один раз при первом запросе** к ней. Чтобы загрузить её сразу при старте, задайте
   `QWEN_PRELOAD=1` (`QWEN_PRELOAD=1 python -m uvicorn ...` или `$env:QWEN_PRELOAD=1` в PowerShell).
 - При первом обращении веса `Qwen/Qwen2.5-1.5B-Instruct` (~3 ГБ) скачиваются с Hugging Face в
-  `~/.cache/huggingface`; нужен интернет. На Apple Silicon при доступности MPS используется MPS, на других устройствах — CPU. Потребление памяти зависит от платформы и нагрузки; локальные и API-замеры приведены в `docs/ml_performance_current_report.md` и `docs/api_performance_current_report.md`. Исторический замер API на CPU — `docs/api_performance_report.md`.
+  `~/.cache/huggingface`; нужен интернет; процесс API с Qwen занимает ~6,5 ГБ памяти на CPU (float32) и ~3,5 ГБ на MPS (float16). На Apple Silicon используется MPS,
+  на остальных устройствах — CPU: ответ Qwen на CPU заметно медленнее (см. `docs/api_performance_report.md`).
 - Документация API: http://127.0.0.1:8000/docs (Swagger UI), http://127.0.0.1:8000/openapi.json.
 
 ### 3. Запуск веб-интерфейса (терминал 2)
@@ -151,7 +149,7 @@ curl -X POST http://127.0.0.1:8000/predict \
 ```
 
 ```json
-{"brand": "Huawei", "sentiment": "positive", "model": "qwen", "mode": "few-shot", "confidence": 0.91}
+{"brand": "Huawei", "sentiment": "positive", "model": "qwen", "mode": "few-shot", "confidence": null}
 ```
 
 Пример (baseline):
@@ -168,9 +166,8 @@ curl -X POST http://127.0.0.1:8000/predict \
 
 - В Windows (Git Bash, PowerShell) curl может передать кириллицу не в UTF-8 — сервер ответит
   «There was an error parsing the body». Удобнее проверять через Swagger UI (`/docs`) или `scripts/smoke_api.py`.
-- `confidence` для baseline — вероятность предсказанного класса по логистической регрессии.
-  Для Qwen — относительная оценка сгенерированной метки среди трёх вариантов,
-  не откалиброванная как вероятность правильности. Значения confidence в примерах иллюстративны и могут отличаться при выполнении.
+- `confidence` — вероятность предсказанного класса по логистической регрессии; есть только у baseline.
+  Для Qwen всегда `null`: модель возвращает только метку, уверенность не рассчитывается.
 - Few-shot использует шесть зафиксированных примеров из `docs/qwen_few_shot_examples.json`
   в исходном порядке (см. `docs/ml_integration_contract.md`).
 

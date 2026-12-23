@@ -2,7 +2,6 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MODEL_NAME = "Qwen/Qwen2.5-1.5B-Instruct"
-MODEL_REVISION = "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
 BRANDS = ["Apple", "Samsung", "Xiaomi", "Huawei"]
 LABELS = ["positive", "neutral", "negative"]
 
@@ -65,10 +64,9 @@ class QwenClassifier:
         print(f"Используемое устройство: {self.device}")
         print("Загружаем Qwen...")
 
-        self.tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, revision=MODEL_REVISION)
+        self.tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
         self.model = AutoModelForCausalLM.from_pretrained(
             MODEL_NAME,
-            revision=MODEL_REVISION,
             dtype=torch.float16 if self.device == "mps"
             else torch.float32,
         ).to(self.device)

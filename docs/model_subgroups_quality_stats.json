@@ -1,6 +1,6 @@
 {
   "method": "Post-hoc descriptive subgroup evaluation of frozen predictions; no retraining or new inference",
-  "generated_utc": "2026-12-22T23:30:19.330714+00:00",
+  "generated_utc": "2026-12-20T10:57:54.158028+00:00",
   "length_definition": "len(text.strip()), characters including spaces",
   "length_buckets": [
     "short_<=80",

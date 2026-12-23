@@ -4,7 +4,7 @@
 Запуск из корня репозитория:
     python scripts/compare_validation_models.py
 
-Не открывает test.csv, не меняет исходные датасеты и предсказания.
+Не открывает test_final.csv, не меняет исходные датасеты и предсказания.
 """
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ DOCS = ROOT / "docs"
 LABELS = ["negative", "neutral", "positive"]
 SOURCES = {
     "baseline": (DATA / "baseline_val_predictions.csv", "predicted_sentiment"),
-    "zero-shot": (DATA / "qwen_validation_zero_shot_predictions.csv", "prediction"),
-    "few-shot": (DATA / "qwen_validation_few_shot_predictions.csv", "prediction"),
+    "zero-shot": (DATA / "qwen_val_zero_shot_predictions.csv", "prediction"),
+    "few-shot": (DATA / "qwen_val_few_shot_predictions.csv", "prediction"),
 }
 
 
@@ -53,13 +53,13 @@ def main():
     ids = list(raw["baseline"])
     if any(set(rows) != set(ids) for rows in raw.values()):
         raise ValueError("Не совпадают ID validation между моделями")
-    val_path = DATA / "val.csv"
+    val_path = DATA / "val_final.csv"
     if not val_path.is_file():
         raise FileNotFoundError(f"Нет исходного validation: {val_path}")
     with val_path.open(encoding="utf-8-sig", newline="") as f:
         val = {r["id"]: r for r in csv.DictReader(f)}
     if len(val) != 180 or set(val) != set(ids):
-        raise ValueError("ID предсказаний не совпадают с val.csv")
+        raise ValueError("ID предсказаний не совпадают с val_final.csv")
     for ident in ids:
         b = raw["baseline"][ident]
         source = val[ident]
@@ -89,7 +89,7 @@ def main():
 
     lines = [
         "# Сравнение моделей на валидационной выборке", "",
-        "Общий набор: `val.csv`, 180 сообщений. Сравнение выполнено по ID и проверено на совпадение текста, группы и эталонной метки.",
+        "Общий набор: `val_final.csv`, 180 сообщений. Сравнение выполнено по ID и проверено на совпадение текста, группы и эталонной метки.",
         "В тестовую выборку скрипт не обращался.", "",
         "| Метрика | Baseline | Qwen Zero-shot | Qwen Few-shot |",
         "|---|---:|---:|---:|",
@@ -105,7 +105,7 @@ def main():
         shared = errors[before] & errors[after]
         lines.append(f"- **{before} → {after}:** исправлено {len(fixed)}, появилось новых ошибок {len(new)}, общих ошибок {len(shared)}.")
     lines += ["", "## Ошибки Few-shot", "",
-              "| ID | Бренд | Эталон | Few-shot | Zero-shot | Baseline | Исторический метод проверки | Сообщение |",
+              "| ID | Бренд | Эталон | Few-shot | Zero-shot | Baseline | Статус проверки | Сообщение |",
               "|---|---|---|---|---|---|---|---|"]
     for ident in ids:
         if ident not in errors["few-shot"]:
@@ -116,10 +116,10 @@ def main():
             ident, v["brand"], v["sentiment"], p["few-shot"], p["zero-shot"],
             p["baseline"], v["review_method"], v["text"])) + " |")
     lines += ["", "## Ограничения", "",
-              "- Все сообщения прошли ручную проверку. При последующем подтверждении 579 сообщений исходные метки были видны.",
+              "- Все данные синтетические. Часть меток проверена только автоматически.",
               "- Разные варианты одного исходного сценария не являются независимыми наблюдениями.",
               "- Несовпадение предсказания с меткой не всегда означает ошибку модели: спорные метки требуют независимой экспертной проверки.",
-              "- Validation не является независимой тестовой оценкой. Тестовая выборка уже использовалась и её ошибки изучались.", ""]
+              "- Подбор промптов и выбор режима выполняются на validation. Test должен оставаться закрытым до заключительной оценки.", ""]
 
     DOCS.mkdir(parents=True, exist_ok=True)
     report = DOCS / "model_comparison_validation.md"
@@ -130,7 +130,7 @@ def main():
     print(f"Zero-shot → Few-shot: исправлено {len(errors['zero-shot'] - errors['few-shot'])}; "
           f"новых ошибок {len(errors['few-shot'] - errors['zero-shot'])}; "
           f"общих {len(errors['zero-shot'] & errors['few-shot'])}")
-    print("Исторические методы проверки среди ошибок Few-shot:", dict(Counter(val[i]["review_method"] for i in errors["few-shot"])))
+    print("Статусы проверки среди ошибок Few-shot:", dict(Counter(val[i]["review_method"] for i in errors["few-shot"])))
     print(f"Отчёт: {report.relative_to(ROOT)}")
 
 

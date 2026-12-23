@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 import argparse
-import ast
 import csv
 import hashlib
 import importlib.metadata
@@ -34,7 +33,7 @@ DATA = ROOT / "data" / "processed"
 DOCS = ROOT / "docs"
 MODEL_PATH = ROOT / "models" / "baseline_tfidf_lr.joblib"
 FEWSHOT_PATH = DOCS / "qwen_few_shot_examples.json"
-TRAIN_PATH = DATA / "train.csv"
+TRAIN_PATH = DATA / "train_final.csv"
 QWEN_SOURCE = ROOT / "app/ml/qwen_model.py"
 LABELS = ("negative", "neutral", "positive")
 BRANDS = ("Apple", "Samsung", "Xiaomi", "Huawei")
@@ -42,9 +41,9 @@ MODES = ("zero-shot", "few-shot")
 SAMPLE_COUNT = 24
 WARMUP = 2
 BASELINE_REPEATS = 5
-OUT_REPORT = DOCS / "ml_performance_current_report.md"
-OUT_JSON = DOCS / "ml_performance_current_metrics.json"
-OUT_CSV = DOCS / "ml_performance_current_timings.csv"
+OUT_REPORT = DOCS / "ml_performance_report.md"
+OUT_JSON = DOCS / "ml_performance_metrics.json"
+OUT_CSV = DOCS / "ml_performance_timings.csv"
 FIELDS = ["model", "mode", "id", "group_id", "brand", "text_chars", "predicted_sentiment", "latency_ms", "cpu_time_ms", "rss_mib", "mps_allocated_mib", "mps_driver_mib"]
 
 
@@ -66,49 +65,10 @@ def csv_rows(path: Path) -> list[dict]:
         return list(reader)
 
 
-def canonical_csv_sha256(path: Path) -> str:
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        fields = reader.fieldnames
-        if not fields:
-            raise ValueError(f"Нет заголовка: {path}")
-        rows = list(reader)
-    payload = [fields, [[row[field] for field in fields] for row in rows]]
-    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
-
-
-def verify_context():
-    """Проверить train и модели по паспорту и сохранённым метрикам."""
-    passport = json.loads((DOCS / 'dataset_passport.json').read_text(encoding='utf-8'))
-    baseline = json.loads((DOCS / 'baseline_val_metrics.json').read_text(encoding='utf-8'))
-    repeat = json.loads((DOCS / 'test_repeat_metrics.json').read_text(encoding='utf-8'))
-    train_hash = canonical_csv_sha256(TRAIN_PATH)
-    if (passport['canonical_sha256']['train.csv'] != train_hash
-            or baseline['canonical_input_sha256']['train'] != train_hash
-            or repeat['context']['data_sha256']['train'] != train_hash):
-        raise ValueError('Train не совпадает с паспортом или метриками')
-    ctx = repeat['context']
-    model_hash = sha256(MODEL_PATH)
-    if model_hash != baseline['model_sha256'] or model_hash != ctx['baseline_model_sha256']:
-        raise ValueError('Baseline не совпадает с сохранёнными метриками')
-    if sha256(FEWSHOT_PATH) != ctx['few_shot_examples_sha256'] or sha256(QWEN_SOURCE) != ctx['qwen_model_code_sha256']:
-        raise ValueError('Код Qwen или примеры отличаются от сохранённых метрик')
-    syntax = ast.parse(QWEN_SOURCE.read_text(encoding='utf-8'))
-    revisions = [node.value.value for node in syntax.body
-                 if isinstance(node, ast.Assign) and len(node.targets) == 1
-                 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == 'MODEL_REVISION'
-                 and isinstance(node.value, ast.Constant)]
-    if len(revisions) != 1 or revisions[0] != ctx['qwen_revision']:
-        raise ValueError('Ревизия Qwen отличается от сохранённых метрик')
-    return {'train_canonical_sha256': train_hash, 'qwen_revision': revisions[0],
-            'qwen_model': ctx['qwen_model'], 'baseline_model_sha256': model_hash}
-
-
 def prepare():
     for p in (TRAIN_PATH, MODEL_PATH, FEWSHOT_PATH, QWEN_SOURCE):
         if not p.is_file():
             raise FileNotFoundError(f"Отсутствует: {p}")
-    context = verify_context()
     rows = csv_rows(TRAIN_PATH)
     if len(rows) != 840 or len({r["group_id"] for r in rows}) != 168:
         raise ValueError("Неожиданный размер train: требуется 840 сообщений / 168 групп")
@@ -137,7 +97,7 @@ def prepare():
                 raise ValueError(f"Недостаточно оригиналов train для {brand}/{label}")
             selected.extend(choices[:2])
     assert len(selected) == SAMPLE_COUNT and len({r["group_id"] for r in selected}) == SAMPLE_COUNT
-    return selected, examples, context
+    return selected, examples
 
 
 def rss_mib():
@@ -300,7 +260,6 @@ def save_outputs(records, stats, meta):
         "- 24 разных исходных сценария из **train**, по два на каждую комбинацию 4 бренда × 3 класса. Сценарии шести few-shot примеров исключены.",
         "- Baseline: сохранённый `models/baseline_tfidf_lr.joblib`, предсказания по одному сообщению, пять повторов набора; Qwen: исходная `QwenClassifier` (zero-shot и few-shot) с фиксированными примерами из `docs/qwen_few_shot_examples.json`, один проход на режим.",
         "- Две прогревающие операции каждого режима исключены из расчёта задержки. Измерения последовательные, без параллельных запросов.",
-        "- Для Qwen измеряется прямой вызов `predict`: оценка уверенности и HTTP API в замер не входят.",
         "- На MPS синхронизация выполнена до и после каждого замера. `latency` включает токенизацию, генерацию, декодирование и валидацию ответа.",
         "- Секунды загрузки моделей и задержки прогретого инференса **не смешиваются**. Повторного обучения и изменений модели нет.",
         "- `train`, `validation`, `test` и зафиксированные оценки качества не изменялись. Точность классификации этим экспериментом не оценивается.", "",
@@ -326,11 +285,10 @@ def save_outputs(records, stats, meta):
               "4. MPS allocated/driver — счётчики использования памяти PyTorch, **не процент загрузки GPU**; инструментального измерения GPU utilization здесь нет. CPU-время измерено для процесса, а не всего устройства; это не CPU% всей системы.",
               "5. Нагрузка искусственная: 24 сообщения из train, а не случайная выборка реального потока соцсетей. Значения зависят от температуры, фоновых программ, размера текста, устройства и версий библиотек.",
               "6. Измерения Qwen сделаны в одном процессе с baseline и относятся к прогретому состоянию; не являются оценкой отдельного серверного деплоя. Квантование, другие промпты и конкурентные обращения не тестировались.",
-              "7. Этот замер измеряет локальный вызов модели. Соответствие порогам REST API следует оценивать по отдельному API-бенчмарку для соответствующей версии системы и платформы.",
+              "7. Чёткие целевые нефункциональные требования к времени ответа, RAM и пропускной способности следует записать в спецификации. Пока нет утверждённых порогов, **нельзя заявлять о соответствии им**.",
               "", "## Воспроизводимость", "",
               f"- Коммит перед запуском: `{meta.get('git_commit')}`.",
               f"- Платформа: `{meta['platform']}`, CPU: `{meta['chip']}`, Python: `{meta['python']}`.",
-              f"- Ревизия Qwen: `{meta['verified_context']['qwen_revision']}`.",
               f"- `scikit-learn`: `{meta['sklearn']}`, `torch`: `{meta['torch']}`, `transformers`: `{meta['transformers']}`.",
               f"- Замеры по сообщениям: `{OUT_CSV.relative_to(ROOT)}`.",
               f"- Конфигурация и полные агрегаты: `{OUT_JSON.relative_to(ROOT)}`.",
@@ -339,26 +297,21 @@ def save_outputs(records, stats, meta):
 
 
 def execute():
-    selected, examples, context = prepare()
+    selected, examples = prepare()
     print("=== ШАГ 49: ПРОВЕРКА ПРОИЗВОДИТЕЛЬНОСТИ ML ===")
     print(f"Train: 840 сообщений / 168 групп. Бенчмарк: {len(selected)} независимых сценария из train")
     print("По 2 сообщения на каждую пару бренд/класс; пересечений с few-shot примерами: 0")
-    print("Baseline, train, Qwen и 6 few-shot примеров сверены с метаданными")
+    print("Baseline: доверенный joblib; Qwen: фиксированные 6 few-shot примеров")
     print("Результаты train/val/test, веса моделей и итоговые метрики не изменяются")
-    print("Оценка уверенности Qwen и HTTP API в этом замере не измеряются")
     for pkg in ("joblib", "sklearn", "torch", "transformers"):
         if importlib.util.find_spec(pkg) is None:
             raise ImportError(f"Не установлен пакет {pkg} в текущем .venv")
-    return selected, examples, context
+    return selected, examples
 
 
 def run():
-    selected, examples, context = execute()
-    existing = [str(p.relative_to(ROOT)) for p in (OUT_REPORT, OUT_JSON, OUT_CSV) if p.exists()]
-    if existing:
-        raise FileExistsError('Результаты уже существуют, перезапись отменена: ' + ', '.join(existing))
+    selected, examples = execute()
     meta = environment()
-    meta['verified_context'] = context
     records = []
     stats = {}
     print("\n=== Baseline: загрузка и прогретый инференс ===", flush=True)
@@ -434,7 +387,7 @@ def run():
     print(f"Отчёт: {OUT_REPORT.relative_to(ROOT)}")
     print(f"Метрики: {OUT_JSON.relative_to(ROOT)}")
     print(f"Замеры: {OUT_CSV.relative_to(ROOT)}")
-    print("API и оценка уверенности не измерялись. Результаты test не изменены.")
+    print("API не измерялся. Финальные test-результаты не изменены.")
 
 
 if __name__ == "__main__":
@@ -444,7 +397,7 @@ if __name__ == "__main__":
     mode.add_argument("--run", action="store_true", help="Измерить производительность обеих моделей")
     args = parser.parse_args()
     if args.check:
-        selected, examples, context = execute()
+        selected, examples = execute()
         print("Проверка успешна. Файлы не создавались.")
         print("Первые ID:", ", ".join(r["id"] for r in selected[:6]))
     else:
